@@ -3,176 +3,95 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>About — goonscrubbih</title>
-<meta name="description" content="Who's behind these apps, what this site is for, and how to reach the source.">
-<meta property="og:title" content="About — goonscrubbih">
-<meta property="og:description" content="Who's behind these apps, what this site is for, and how to reach the source.">
+<title>About · Goon</title>
+<meta name="description" content="Who builds these apps, how they are made, and where to find the source and releases.">
+<meta property="og:title" content="About · Goon">
+<meta property="og:description" content="Who builds these apps, how they are made, and where to find the source and releases.">
 <meta property="og:type" content="website">
-<style>
-  :root{
-    --bg:#0d0f12; --panel:#15181d; --line:#242931;
-    --ink:#e8eaed; --muted:#9aa3ad; --dim:#6b7480;
-    --accent:#5cc8ff; --accent-ink:#06232f;
-    --ok:#4ade80; --warn:#fbbf24;
-    --radius:12px;
-  }
-  @media (prefers-color-scheme: light){
-    :root{
-      --bg:#fafafa; --panel:#fff; --line:#e4e6ea;
-      --ink:#16181d; --muted:#5b636e; --dim:#8b939e;
-      --accent:#0b74c4; --accent-ink:#fff;
-    }
-  }
-  *{box-sizing:border-box}
-  body{
-    margin:0; background:var(--bg); color:var(--ink);
-    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
-    -webkit-font-smoothing:antialiased;
-  }
-  .wrap{max-width:720px; margin:0 auto; padding:0 20px 80px}
-  header{padding:72px 0 40px}
-  .back{color:var(--muted); text-decoration:none; font-size:14px}
-  .back:hover{color:var(--accent)}
-  h1{font-size:34px; line-height:1.15; margin:20px 0 12px; letter-spacing:-.02em}
-  .tag{color:var(--muted); font-size:17px; margin:0; max-width:56ch}
-  h2{
-    font-size:12px; text-transform:uppercase; letter-spacing:.1em;
-    color:var(--dim); margin:48px 0 16px; font-weight:600;
-  }
-  p{color:var(--ink); max-width:60ch}
-  .muted{color:var(--muted)}
-  .card{
-    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
-    padding:18px 20px; margin-bottom:12px;
-    display:flex; gap:18px; align-items:flex-start; flex-wrap:wrap;
-  }
-  .card .body{flex:1 1 300px; min-width:0}
-  .card h3{margin:0 0 4px; font-size:17px; font-weight:600}
-  .card p{margin:0; color:var(--muted); font-size:14.5px}
-  .btn{
-    display:inline-block; background:var(--accent); color:var(--accent-ink);
-    text-decoration:none; font-weight:600; font-size:14px;
-    padding:9px 18px; border-radius:8px; white-space:nowrap;
-    transition:opacity .15s;
-  }
-  .btn:hover{opacity:.85}
-  .btn.ghost{background:transparent; color:var(--accent); border:1px solid var(--line)}
-  .addr{
-    display:block; width:100%; font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;
-    background:var(--bg); border:1px solid var(--line); border-radius:8px;
-    color:var(--ink); padding:10px 12px; margin-top:8px;
-    word-break:break-all; cursor:pointer; text-align:left;
-  }
-  .addr:hover{border-color:var(--accent)}
-  .copied{color:var(--ok)}
-  footer{
-    margin-top:64px; padding-top:24px; border-top:1px solid var(--line);
-    color:var(--dim); font-size:13px;
-  }
-  footer a{color:var(--muted)}
-</style>
+<meta name="theme-color" content="#E8EDF1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232340E0'/%3E%3Cpath d='M8 22h6v-6h6v-6h4' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Familjen+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="site.css?v=1">
 </head>
 <body>
 <div class="wrap">
 
-<header>
-  <a class="back" href="index.html">← Apps &amp; tools</a>
-  <h1>About</h1>
-  <p class="tag">Solo hobbyist developer. I build small, self-contained apps and tools on the side and give away what's actually free to give away.</p>
+<header class="bar">
+  <a class="mark" href="./" aria-label="Goon, home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2340E0"/><path d="M8 22h6v-6h6v-6h4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Goon
+  </a>
+  <nav aria-label="Main">
+    <a href="./#work">Work</a>
+    <a href="./#support">Support</a>
+    <a href="about.html" aria-current="page">About</a>
+  </nav>
 </header>
 
-<h2>Mission &amp; scope</h2>
-<p class="muted">
-  Everything on this site is a side project, built and maintained by one person in spare time.
-  That means: no roadmap promises, no support SLA, and things ship when they're ready rather than
-  on a schedule. What's listed as "in development" is genuinely in progress, not a placeholder for
-  something already finished.
-</p>
-<p class="muted">
-  Apps here are free to download and use. If one saves you time or money, a donation
-  (see below) is welcome but never required — nothing on this site is paywalled or ad-gated.
-</p>
+<section class="hero" style="grid-template-columns:1fr">
+  <div>
+    <h1 style="max-width:16ch">One person, a few small apps.</h1>
+    <p style="max-width:56ch">I'm Goon, an independent developer on macOS. I build apps in my own time: design, code, testing, App Store listings and support are all done by me.</p>
+  </div>
+</section>
 
-<h2>Projects &amp; source</h2>
-<p class="muted">
-  Source for these projects isn't public yet — the download page ships built binaries and releases,
-  not repos. The GitHub profile below is the canonical place to check for any project going open-source.
-</p>
+<section class="section">
+  <header>
+    <h2>How I work</h2>
+    <p>What you can expect from anything on this site.</p>
+  </header>
+  <div class="prose">
+    <p>Each app does one job. I would rather ship a small thing that works than a big thing that almost does.</p>
+    <p>Your data stays on your device. None of these apps asks you to make an account, and none of them sends what you do to me or to anyone else.</p>
+    <p>Things ship when they are ready, not on a schedule. When an app is listed as coming to the App Store, it is built and in testing, not an idea.</p>
+  </div>
+</section>
 
-<div class="card">
-  <div class="body"><h3>Location Simulator</h3><p>macOS · GPS position simulator for testing location-aware apps</p></div>
-  <a class="btn ghost" href="https://github.com/goonscrubbih">GitHub →</a>
-</div>
-<div class="card">
-  <div class="body"><h3>GTA V Secrets Map</h3><p>Browser · pan/zoom secrets map</p></div>
-  <a class="btn ghost" href="https://github.com/goonscrubbih">GitHub →</a>
-</div>
-<div class="card">
-  <div class="body"><h3>FloorSnap</h3><p>iOS · LiDAR floor-plan scanner (in development)</p></div>
-  <a class="btn ghost" href="https://github.com/goonscrubbih">GitHub →</a>
-</div>
-<div class="card">
-  <div class="body"><h3>Arrow Flow</h3><p>iOS · arrow-routing puzzle (in development)</p></div>
-  <a class="btn ghost" href="https://github.com/goonscrubbih">GitHub →</a>
-</div>
-<div class="card">
-  <div class="body"><h3>Frosty Castle</h3><p>watchOS · Icy Tower-style climber (in development)</p></div>
-  <a class="btn ghost" href="https://github.com/goonscrubbih">GitHub →</a>
-</div>
+<section class="section">
+  <header>
+    <h2>The apps</h2>
+    <p>Where each one runs and where it stands.</p>
+  </header>
+  <table class="facts-table">
+    <tr><th>Location Simulator</th><td>macOS. Version 2.3.0, <a href="https://github.com/goonscrubbih/goonscrubbih.github.io/releases/latest">download from GitHub Releases</a>.</td></tr>
+    <tr><th>GTA V Secrets Map</th><td>Browser. <a href="gta5-secrets-map.html">Open the map</a>.</td></tr>
+    <tr><th>PlotPlan</th><td>iPhone and iPad Pro with LiDAR. Coming to the App Store.</td></tr>
+    <tr><th>Frosty Castle</th><td>Apple Watch. Coming to the App Store. <a href="frosty-castle/privacy.html">Privacy policy</a>.</td></tr>
+    <tr><th>Arrow Flow</th><td>iPhone. On hold.</td></tr>
+  </table>
+</section>
 
-<h2>Support the work</h2>
+<section class="section">
+  <header>
+    <h2>Source code</h2>
+  </header>
+  <div class="prose">
+    <p>The source for these apps is not public yet. Built releases are on <a href="https://github.com/goonscrubbih">GitHub</a>, which is also where any project will appear first if it goes open source.</p>
+  </div>
+</section>
 
-<div class="card" style="display:block">
-  <p style="margin-bottom:14px; max-width:none">Donations go straight back into time spent building the next thing. Never required.</p>
+<section class="section">
+  <header>
+    <h2>Contact</h2>
+  </header>
+  <div class="prose">
+    <p>Email is the fastest way to reach me. To send a tip, use the addresses on the <a href="./#support">home page</a>.</p>
+    <a class="mail" href="mailto:goonscrub@proton.me">goonscrub@proton.me</a>
+  </div>
+</section>
 
-  <div style="font-size:13px; color:var(--dim); font-weight:600; margin-top:14px">BITCOIN</div>
-  <button class="addr" data-copy>bc1q4p3dlyzk3jh0n7r3uhshwxclycf3waj7u99vsg</button>
-
-  <div style="font-size:13px; color:var(--dim); font-weight:600; margin-top:16px">ETHEREUM</div>
-  <button class="addr" data-copy>0xF80Ce6bc46F6927ad833F5Cc9Ca74cA2aA515305</button>
-
-  <p style="font-size:12.5px; color:var(--dim); margin-top:14px; max-width:none">Click an address to copy it. Please double-check the first and last characters before sending.</p>
-</div>
-
-<h2>Contact</h2>
-
-<div class="card" style="display:block">
-  <p style="margin-bottom:14px; max-width:none">
-    Suggestions, corrections, feature ideas, or a bug worth knowing about — email is the
-    fastest way to reach me. I read everything.
-  </p>
-
-  <div style="font-size:13px; color:var(--dim); font-weight:600; margin-top:14px">EMAIL</div>
-  <a class="addr" href="mailto:goonscrub@proton.me" style="display:block; text-decoration:none">goonscrub@proton.me</a>
-
-  <p style="font-size:12.5px; color:var(--dim); margin-top:14px; max-width:none">
-    You can also find me on
-    <a href="https://github.com/goonscrubbih" style="color:var(--accent)">GitHub</a>.
-  </p>
-</div>
-
-<footer>
-  goonscrubbih · <a href="https://github.com/goonscrubbih">GitHub</a> · <a href="index.html">Apps &amp; tools</a> · <a href="mailto:goonscrub@proton.me">goonscrub@proton.me</a><br>
-  No analytics, no cookies, nothing stored. This page is a single static file.
+<footer class="foot">
+  <span>© 2026 Goon. Built and run by one person.</span>
+  <nav aria-label="Footer">
+    <a href="./">Home</a>
+    <a href="https://github.com/goonscrubbih">GitHub</a>
+    <a href="mailto:goonscrub@proton.me">Email</a>
+  </nav>
+  <span>No analytics and no cookies on this site.</span>
 </footer>
 
 </div>
-
-<script>
-document.querySelectorAll('[data-copy]').forEach(function(el){
-  el.addEventListener('click', function(){
-    var addr = el.dataset.addr || el.textContent.trim();
-    el.dataset.addr = addr;
-    navigator.clipboard.writeText(addr).then(function(){
-      el.textContent = 'Copied ✓';
-      el.classList.add('copied');
-      setTimeout(function(){
-        el.textContent = addr;
-        el.classList.remove('copied');
-      }, 1200);
-    });
-  });
-});
-</script>
 </body>
 </html>

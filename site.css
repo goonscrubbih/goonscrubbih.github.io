@@ -1,0 +1,178 @@
+/* goonscrubbih.github.io — shared styles for index.html + about.html.
+   Bump ?v=N in both pages on every change. dfb/ has its own desk.css. */
+
+:root{
+  --ice:#E8EDF1;      /* page ground */
+  --frost:#F7F9FB;    /* raised surfaces */
+  --ink:#102033;      /* text, line art */
+  --slate:#51606F;    /* secondary text */
+  --line:#C3CDD6;     /* rules */
+  --cobalt:#2340E0;   /* links, actions, screens */
+  --cobalt-deep:#162C9F;
+  --go:#157A50;       /* available now */
+
+  --display:"Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --text:"Atkinson Hyperlegible", -apple-system, "Segoe UI", sans-serif;
+  --mono:ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --wrap:1120px;
+  --gutter:clamp(20px, 5vw, 48px);
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--ice); color:var(--ink);
+  font:17px/1.6 var(--text);
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--cobalt); text-underline-offset:3px; text-decoration-thickness:1px}
+a:hover{color:var(--cobalt-deep)}
+:focus-visible{outline:3px solid var(--cobalt); outline-offset:3px; border-radius:4px}
+.wrap{max-width:var(--wrap); margin:0 auto; padding:0 var(--gutter)}
+
+/* ---------- top bar ---------- */
+.bar{display:flex; align-items:center; justify-content:space-between; padding:28px 0}
+.mark{
+  font:700 21px/1 var(--display); letter-spacing:-.02em;
+  color:var(--ink); text-decoration:none; display:flex; align-items:center; gap:10px;
+}
+.mark svg{width:26px; height:26px}
+.bar nav{display:flex; gap:28px; font-size:15px}
+.bar nav a{color:var(--ink); text-decoration:none}
+.bar nav a:hover, .bar nav a[aria-current]{color:var(--cobalt)}
+
+/* ---------- hero ---------- */
+.hero{
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
+  gap:clamp(24px,5vw,72px); align-items:end;
+  padding:clamp(40px,8vw,104px) 0 clamp(48px,7vw,88px);
+  border-bottom:1px solid var(--line);
+}
+.hero h1{
+  font:700 clamp(40px,6.2vw,76px)/.98 var(--display);
+  letter-spacing:-.035em; margin:0 0 28px; max-width:11ch;
+}
+.hero p{margin:0; color:var(--slate); font-size:19px; max-width:40ch}
+.hero .actions{margin-top:32px; display:flex; flex-wrap:wrap; gap:12px}
+
+.rig{margin:0}
+.rig svg{display:block; width:100%; height:auto; overflow:visible}
+.rig figcaption{margin-top:14px; font-size:13.5px; color:var(--slate); text-align:right}
+
+/* device line art: one orchestrated draw-in on load */
+.rig .body{fill:var(--frost); stroke:var(--ink); stroke-width:2; stroke-linejoin:round}
+.rig .screen{fill:var(--cobalt)}
+.rig .ui{fill:none; stroke:#fff; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round}
+.rig .ui-fill{fill:#fff}
+.rig .ui-dim{fill:none; stroke:rgba(255,255,255,.45); stroke-width:1.2}
+.rig .label{font:600 15px var(--display); fill:var(--ink)}
+.rig .sub{font:13.5px var(--text); fill:var(--slate)}
+@media (prefers-reduced-motion:no-preference){
+  .rig .dev{opacity:0; transform:translateY(14px); animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards}
+  .rig .dev:nth-of-type(2){animation-delay:.12s}
+  .rig .dev:nth-of-type(3){animation-delay:.24s}
+  @keyframes rise{to{opacity:1; transform:none}}
+}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex; align-items:center; gap:8px;
+  font:600 15px/1 var(--text); text-decoration:none; white-space:nowrap;
+  padding:13px 20px; border-radius:999px;
+  background:var(--cobalt); color:#fff; border:1.5px solid var(--cobalt);
+}
+.btn:hover{background:var(--cobalt-deep); border-color:var(--cobalt-deep); color:#fff}
+.btn.quiet{background:transparent; color:var(--ink); border-color:var(--ink)}
+.btn.quiet:hover{background:var(--ink); color:var(--frost)}
+
+/* ---------- sections ---------- */
+.section{
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);
+  gap:clamp(20px,4vw,64px);
+  padding:clamp(48px,7vw,88px) 0; border-bottom:1px solid var(--line);
+}
+.section > header h2{
+  font:700 30px/1.1 var(--display); letter-spacing:-.02em; margin:0 0 10px;
+}
+.section > header p{margin:0; color:var(--slate); font-size:15.5px; max-width:28ch}
+
+/* project list grouped by status */
+.group + .group{margin-top:48px}
+.group h3{
+  font:600 15px/1 var(--text); margin:0 0 4px; color:var(--slate);
+  display:flex; align-items:center; gap:10px;
+}
+.group h3::before{content:""; width:9px; height:9px; border-radius:50%; background:currentColor}
+.group.now h3{color:var(--go)}
+.group.soon h3{color:var(--cobalt)}
+
+.work{list-style:none; margin:0; padding:0}
+.work > li{
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 32px; align-items:center;
+  padding:26px 0; border-bottom:1px solid var(--line);
+}
+.work > li:last-child{border-bottom:0}
+.work h4{font:700 25px/1.15 var(--display); letter-spacing:-.02em; margin:0 0 6px}
+.work .what{margin:0; max-width:58ch}
+.work .facts{margin:10px 0 0; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:6px 18px; font-size:14px; color:var(--slate)}
+.work .go{justify-self:end}
+.work .state{font-size:14px; color:var(--slate); justify-self:end; text-align:right; max-width:22ch}
+.paused .work h4{font-size:21px; color:var(--slate)}
+
+.install{
+  margin:28px 0 0; padding:18px 22px; background:var(--frost);
+  border-radius:14px; font-size:15px; color:var(--slate); max-width:66ch;
+}
+.install strong{color:var(--ink)}
+
+/* support + contact */
+.prose p{margin:0 0 18px; max-width:60ch}
+.prose p.lede{font-size:20px; line-height:1.5}
+.wallets{display:grid; gap:14px; margin:28px 0 12px; max-width:640px}
+.wallet{
+  display:block; width:100%; text-align:left; cursor:pointer;
+  background:var(--frost); color:var(--ink);
+  border:1.5px solid transparent; border-radius:14px; padding:16px 20px;
+  font:inherit;
+}
+.wallet:hover{border-color:var(--cobalt)}
+.wallet .coin{display:flex; justify-content:space-between; font-weight:600; font-size:15px}
+.wallet .hint{font-weight:400; color:var(--slate); font-size:14px}
+.wallet.copied .hint{color:var(--go)}
+.wallet code{display:block; margin-top:6px; font:14px/1.5 var(--mono); word-break:break-all; color:var(--ink)}
+.fine{font-size:14px; color:var(--slate)}
+
+.mail{font:700 clamp(24px,3.4vw,36px)/1.1 var(--display); letter-spacing:-.02em; text-decoration:none; word-break:break-word}
+.mail:hover{text-decoration:underline}
+
+/* about page */
+.facts-table{width:100%; border-collapse:collapse; font-size:16px; max-width:720px}
+.facts-table th, .facts-table td{text-align:left; padding:16px 0; border-bottom:1px solid var(--line); vertical-align:top}
+.facts-table th{font-weight:600; width:38%; padding-right:24px}
+.facts-table td{color:var(--slate)}
+.facts-table tr:last-child th, .facts-table tr:last-child td{border-bottom:0}
+
+/* ---------- footer ---------- */
+.foot{
+  display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px 32px;
+  padding:36px 0 56px; font-size:14px; color:var(--slate);
+}
+.foot nav{display:flex; flex-wrap:wrap; gap:8px 24px}
+.foot a{color:var(--ink)}
+
+/* ---------- small screens ---------- */
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr; align-items:start}
+  .rig figcaption{text-align:left}
+  .section{grid-template-columns:1fr}
+  .section > header p{max-width:none}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  .bar nav{gap:18px}
+  .work > li{grid-template-columns:1fr}
+  .work .go, .work .state{justify-self:start; text-align:left}
+  .facts-table th{width:auto; display:block; border:0; padding-bottom:0}
+  .facts-table td{display:block; padding-top:4px}
+}

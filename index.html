@@ -3,192 +3,213 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Goon — Apps &amp; Tools</title>
-<meta name="description" content="Small Mac apps, iOS experiments, and web tools. Free to download.">
-<meta property="og:title" content="Goon — Apps &amp; Tools">
-<meta property="og:description" content="Small Mac apps, iOS experiments, and web tools. Free to download.">
+<title>Goon · Apps for Mac, iPhone and Apple Watch</title>
+<meta name="description" content="Independent apps and tools by Goon: Location Simulator for Mac, the GTA V Secrets Map, PlotPlan for iPhone and Frosty Castle for Apple Watch.">
+<meta property="og:title" content="Goon · Apps for Mac, iPhone and Apple Watch">
+<meta property="og:description" content="Independent apps and tools for Mac, iPhone, Apple Watch and the browser. No accounts, no ads, no tracking.">
 <meta property="og:type" content="website">
-<style>
-  :root{
-    --bg:#0d0f12; --panel:#15181d; --line:#242931;
-    --ink:#e8eaed; --muted:#9aa3ad; --dim:#6b7480;
-    --accent:#5cc8ff; --accent-ink:#06232f;
-    --ok:#4ade80; --warn:#fbbf24;
-    --radius:12px;
-  }
-  @media (prefers-color-scheme: light){
-    :root{
-      --bg:#fafafa; --panel:#fff; --line:#e4e6ea;
-      --ink:#16181d; --muted:#5b636e; --dim:#8b939e;
-      --accent:#0b74c4; --accent-ink:#fff;
-    }
-  }
-  *{box-sizing:border-box}
-  body{
-    margin:0; background:var(--bg); color:var(--ink);
-    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
-    -webkit-font-smoothing:antialiased;
-  }
-  .wrap{max-width:720px; margin:0 auto; padding:0 20px 80px}
-  header{padding:72px 0 40px}
-  h1{font-size:34px; line-height:1.15; margin:0 0 12px; letter-spacing:-.02em}
-  .tag{color:var(--muted); font-size:17px; margin:0; max-width:52ch}
-  h2{
-    font-size:12px; text-transform:uppercase; letter-spacing:.1em;
-    color:var(--dim); margin:48px 0 16px; font-weight:600;
-  }
-  .card{
-    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
-    padding:18px 20px; margin-bottom:12px;
-    display:flex; gap:18px; align-items:flex-start; flex-wrap:wrap;
-  }
-  .card .body{flex:1 1 300px; min-width:0}
-  .card h3{margin:0 0 4px; font-size:17px; font-weight:600}
-  .card p{margin:0; color:var(--muted); font-size:14.5px}
-  .meta{margin-top:8px; font-size:12.5px; color:var(--dim); font-variant-numeric:tabular-nums}
-  .btn{
-    display:inline-block; background:var(--accent); color:var(--accent-ink);
-    text-decoration:none; font-weight:600; font-size:14px;
-    padding:9px 18px; border-radius:8px; white-space:nowrap;
-    transition:opacity .15s;
-  }
-  .btn:hover{opacity:.85}
-  .btn.ghost{background:transparent; color:var(--accent); border:1px solid var(--line)}
-  .soon{
-    font-size:12px; font-weight:600; color:var(--warn);
-    border:1px solid var(--line); border-radius:999px; padding:6px 12px; white-space:nowrap;
-  }
-  .note{
-    border-left:3px solid var(--line); padding:2px 0 2px 16px;
-    color:var(--muted); font-size:14px; margin:16px 0;
-  }
-  .note strong{color:var(--ink)}
-  kbd{
-    font:inherit; font-size:13px; background:var(--bg); border:1px solid var(--line);
-    border-radius:5px; padding:1px 6px;
-  }
-  .addr{
-    display:block; width:100%; font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;
-    background:var(--bg); border:1px solid var(--line); border-radius:8px;
-    color:var(--ink); padding:10px 12px; margin-top:8px;
-    word-break:break-all; cursor:pointer; text-align:left;
-  }
-  .addr:hover{border-color:var(--accent)}
-  .copied{color:var(--ok)}
-  footer{
-    margin-top:64px; padding-top:24px; border-top:1px solid var(--line);
-    color:var(--dim); font-size:13px;
-  }
-  footer a{color:var(--muted)}
-</style>
+<meta property="og:url" content="https://goonscrubbih.github.io/">
+<meta name="theme-color" content="#E8EDF1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232340E0'/%3E%3Cpath d='M8 22h6v-6h6v-6h4' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Familjen+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="site.css?v=1">
 </head>
 <body>
 <div class="wrap">
 
-<header>
-  <h1>Apps &amp; tools I built</h1>
-  <p class="tag">Small, self-contained things for macOS, iOS, and the browser. Free, no accounts, no tracking. Built solo.</p>
+<header class="bar">
+  <a class="mark" href="./" aria-label="Goon, home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2340E0"/><path d="M8 22h6v-6h6v-6h4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Goon
+  </a>
+  <nav aria-label="Main">
+    <a href="#work">Work</a>
+    <a href="#support">Support</a>
+    <a href="about.html">About</a>
+  </nav>
 </header>
 
-<h2>On the web</h2>
-
-<div class="card">
-  <div class="body">
-    <h3>GTA V Secrets Map</h3>
-    <p>Every story-mode secret, easter egg, and collectible on one pan-and-zoom map. 89 researched locations — what's actually there, the story behind it, and how to reach it — with a progress checklist that saves as you go.</p>
-    <div class="meta">Nothing to install · works on phone</div>
+<section class="hero">
+  <div>
+    <h1>Apps for the screens you carry.</h1>
+    <p>I design and build software on my own, for Mac, iPhone, Apple Watch and the browser. Each one does one job well, with no account to make and nothing tracking you.</p>
+    <div class="actions">
+      <a class="btn" href="#work">See the apps</a>
+      <a class="btn quiet" href="#support">Support the work</a>
+    </div>
   </div>
-  <a class="btn" href="gta5-secrets-map.html">Open map</a>
-</div>
 
-<h2>Mac apps</h2>
+  <figure class="rig">
+    <svg viewBox="0 0 600 330" role="img" aria-labelledby="rig-title">
+      <title id="rig-title">A laptop showing a map with pins, an iPhone showing a floor plan, and an Apple Watch showing icy ledges, drawn to scale.</title>
 
-<div class="card">
-  <div class="body">
-    <h3>Location Simulator</h3>
-    <p>Set your iPhone's reported GPS position to anywhere on a map, from your Mac. Useful for testing location-aware apps without leaving your desk. No jailbreak, no Xcode, and no admin password.</p>
-    <div class="meta">macOS 13+ · 68 MB · v2.3.0 · .dmg</div>
+      <!-- Mac: map with pins (Location Simulator, GTA V Secrets Map) -->
+      <g class="dev">
+        <rect class="body" x="16" y="40" width="334" height="222" rx="12"/>
+        <rect class="screen" x="28" y="52" width="310" height="198" rx="4"/>
+        <path class="ui-dim" d="M28 120c40 6 66-18 104-10s58 34 96 28 70-30 110-22M28 196c52-14 88 6 132-4s80-40 178-20M120 52c4 40-10 80 4 120s-2 54 0 78M250 52c-8 36 10 70 0 108s6 60 4 90"/>
+        <path class="ui" d="M196 96c-9 0-15 7-15 15 0 11 15 25 15 25s15-14 15-25c0-8-6-15-15-15z"/>
+        <circle class="ui-fill" cx="196" cy="111" r="4.5"/>
+        <circle class="ui-fill" cx="92" cy="158" r="4"/>
+        <circle class="ui-fill" cx="286" cy="182" r="4"/>
+        <circle class="ui-fill" cx="148" cy="214" r="4"/>
+        <circle class="ui-fill" cx="300" cy="88" r="4"/>
+        <path class="body" d="M2 262h362l-10 12H12z"/>
+        <text class="label" x="183" y="306" text-anchor="middle">Mac and web</text>
+        <text class="sub" x="183" y="324" text-anchor="middle">Location Simulator, GTA V map</text>
+      </g>
+
+      <!-- iPhone: floor plan (PlotPlan) -->
+      <g class="dev">
+        <rect class="body" x="388" y="110" width="80" height="164" rx="15"/>
+        <rect class="screen" x="394" y="116" width="68" height="152" rx="10"/>
+        <path class="ui" d="M404 136h48v70h-48zM404 168h22M436 168v38M426 136v18"/>
+        <path class="ui" d="M426 168a10 10 0 0 0 10 10" stroke-width="1.2"/>
+        <path class="ui-dim" stroke-dasharray="3 3" d="M402 222l50-2 4 34-52 2z"/>
+        <text class="label" x="428" y="306" text-anchor="middle">iPhone</text>
+        <text class="sub" x="428" y="324" text-anchor="middle">PlotPlan</text>
+      </g>
+
+      <!-- Apple Watch: icy ledges (Frosty Castle) -->
+      <g class="dev">
+        <rect class="body" x="526" y="190" width="31" height="24" rx="4"/>
+        <rect class="body" x="526" y="260" width="31" height="24" rx="4"/>
+        <rect class="body" x="520" y="210" width="43" height="54" rx="13"/>
+        <rect class="body" x="562" y="226" width="5" height="11" rx="2"/>
+        <rect class="screen" x="524" y="214" width="35" height="46" rx="9"/>
+        <path class="ui" d="M528 252h14M541 240h14M528 228h12"/>
+        <circle class="ui-fill" cx="548" cy="235" r="3"/>
+        <text class="label" x="545" y="306" text-anchor="middle">Watch</text>
+        <text class="sub" x="545" y="324" text-anchor="middle">Frosty Castle</text>
+      </g>
+    </svg>
+    <figcaption>Drawn to scale: 13-inch laptop, 6.1-inch iPhone, 46 mm Apple Watch.</figcaption>
+  </figure>
+</section>
+
+<section class="section" id="work">
+  <header>
+    <h2>Work</h2>
+    <p>What you can use today, and what is on its way to the App Store.</p>
+  </header>
+
+  <div>
+    <div class="group now">
+      <h3>Available now</h3>
+      <ul class="work">
+        <li>
+          <div>
+            <h4>Location Simulator</h4>
+            <p class="what">Set your iPhone's GPS position to any spot on a map, from your Mac. Test location-aware apps without leaving your desk. No jailbreak, no Xcode and no admin password.</p>
+            <ul class="facts"><li>macOS 13 or later</li><li>Version 2.3.0</li><li>68 MB disk image</li></ul>
+          </div>
+          <a class="btn go" href="https://github.com/goonscrubbih/goonscrubbih.github.io/releases/latest">Download for Mac</a>
+        </li>
+        <li>
+          <div>
+            <h4>GTA V Secrets Map</h4>
+            <p class="what">89 story-mode secrets, easter eggs and collectibles on one map you can pan and zoom. Each pin says what is there, the story behind it and how to reach it. A checklist saves your progress as you go.</p>
+            <ul class="facts"><li>Runs in any browser</li><li>Works on your phone</li><li>Nothing to install</li></ul>
+          </div>
+          <a class="btn go" href="gta5-secrets-map.html">Open the map</a>
+        </li>
+      </ul>
+
+      <p class="install"><strong>Opening the Mac app the first time:</strong> the app is signed but not yet notarized by Apple, so a double-click is blocked. Right-click the app, choose Open, then choose Open again. You only need to do this once.</p>
+    </div>
+
+    <div class="group soon">
+      <h3>Coming to the App Store</h3>
+      <ul class="work">
+        <li>
+          <div>
+            <h4>PlotPlan</h4>
+            <p class="what">Room and yard scanner for iPhone. Walk a whole floor and get a measured 2D floor plan and a 3D model. Walk the corners of a yard or fence line and get side lengths, perimeter and area. Photos are pinned to the spot on the plan where you took them.</p>
+            <ul class="facts"><li>iPhone or iPad Pro with LiDAR</li><li>Subscription with a free 1-week trial</li><li>Scans stay on your phone</li></ul>
+          </div>
+          <span class="state">In final testing</span>
+        </li>
+        <li>
+          <div>
+            <h4>Frosty Castle</h4>
+            <p class="what">An arcade climber made for Apple Watch. Steer up a frozen tower that keeps sinking under you. Slide to a wall and you launch; chain your climbs for double points. Steer with a finger or the Digital Crown.</p>
+            <ul class="facts"><li>Apple Watch</li><li>$1.99, no ads</li><li><a href="frosty-castle/privacy.html">Privacy policy</a></li></ul>
+          </div>
+          <span class="state">Listing ready</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="group paused">
+      <h3>On hold</h3>
+      <ul class="work">
+        <li>
+          <div>
+            <h4>Arrow Flow</h4>
+            <p class="what">A one-thumb puzzle for iPhone: tap an arrow and it slides away if its path is clear. Hundreds of generated levels, every one solvable.</p>
+          </div>
+          <span class="state">Paused</span>
+        </li>
+      </ul>
+    </div>
   </div>
-  <a class="btn" href="https://github.com/goonscrubbih/goonscrubbih.github.io/releases/latest">Get it on GitHub</a>
-</div>
+</section>
 
-<p class="note">
-  <strong>Downloads live on GitHub Releases.</strong> Grab the <strong>.dmg</strong> from the release page, then note:
-  these are signed but not notarized by Apple, so macOS blocks a normal double-click. Right-click the app →
-  <strong>Open</strong> → <strong>Open</strong> again. You only do this once.
-</p>
+<section class="section" id="support">
+  <header>
+    <h2>Support</h2>
+    <p>Tips go straight into time for the next app.</p>
+  </header>
 
-<h2>iOS apps</h2>
-
-<div class="card">
-  <div class="body">
-    <h3>FloorSnap</h3>
-    <p>Walk a room with your iPhone's LiDAR and get a measured 2D floor plan. Outdoor yard mapping too.</p>
-    <div class="meta">iOS · iPhone Pro with LiDAR</div>
+  <div class="prose">
+    <p class="lede">The free tools here stay free. If one saved you time, a tip is welcome and never expected.</p>
+    <div class="wallets">
+      <button class="wallet" type="button" data-addr="bc1q4p3dlyzk3jh0n7r3uhshwxclycf3waj7u99vsg">
+        <span class="coin">Bitcoin <span class="hint">Copy address</span></span>
+        <code>bc1q4p3dlyzk3jh0n7r3uhshwxclycf3waj7u99vsg</code>
+      </button>
+      <button class="wallet" type="button" data-addr="0xF80Ce6bc46F6927ad833F5Cc9Ca74cA2aA515305">
+        <span class="coin">Ethereum <span class="hint">Copy address</span></span>
+        <code>0xF80Ce6bc46F6927ad833F5Cc9Ca74cA2aA515305</code>
+      </button>
+    </div>
+    <p class="fine">Check the first and last few characters after you paste. Crypto sent to a wrong address cannot be recovered.</p>
   </div>
-  <span class="soon">In development</span>
-</div>
+</section>
 
-<div class="card">
-  <div class="body">
-    <h3>Arrow Flow</h3>
-    <p>A one-thumb arrow-routing puzzle. Hundreds of generated levels.</p>
-    <div class="meta">iOS · iPhone</div>
+<section class="section" id="contact">
+  <header>
+    <h2>Contact</h2>
+    <p>Bugs, ideas and corrections.</p>
+  </header>
+  <div class="prose">
+    <p>Found a wrong pin on the map, or a bug in an app? Send it over. I read every email.</p>
+    <a class="mail" href="mailto:goonscrub@proton.me">goonscrub@proton.me</a>
   </div>
-  <span class="soon">In development</span>
-</div>
+</section>
 
-<div class="card">
-  <div class="body">
-    <h3>Frosty Castle</h3>
-    <p>Icy Tower for Apple Watch. Climb with the Digital Crown, don't fall off the bottom.</p>
-    <div class="meta">watchOS · Apple Watch</div>
-  </div>
-  <span class="soon">In development</span>
-</div>
-
-<h2>Support the work</h2>
-
-<div class="card" style="display:block">
-  <p style="margin-bottom:14px">Everything here is free. If something saved you time, a tip keeps the next one coming.</p>
-
-  <div style="font-size:13px; color:var(--dim); font-weight:600; margin-top:14px">BITCOIN</div>
-  <button class="addr" data-copy>bc1q4p3dlyzk3jh0n7r3uhshwxclycf3waj7u99vsg</button>
-
-  <div style="font-size:13px; color:var(--dim); font-weight:600; margin-top:16px">ETHEREUM</div>
-  <button class="addr" data-copy>0xF80Ce6bc46F6927ad833F5Cc9Ca74cA2aA515305</button>
-
-  <p style="font-size:12.5px; color:var(--dim); margin-top:14px">Click an address to copy it. Please double-check the first and last characters before sending.</p>
-</div>
-
-<h2>Get in touch</h2>
-
-<div class="card" style="display:block">
-  <p style="margin-bottom:14px">Suggestions, corrections, feature ideas, or a bug worth knowing about — send them over. I read everything.</p>
-
-  <div style="font-size:13px; color:var(--dim); font-weight:600; margin-top:14px">EMAIL</div>
-  <a class="addr" href="mailto:goonscrub@proton.me" style="display:block; text-decoration:none">goonscrub@proton.me</a>
-</div>
-
-<footer>
-  Built by Goon · <a href="about.html">About</a> · <a href="https://github.com/goonscrubbih">GitHub</a> · <a href="mailto:goonscrub@proton.me">goonscrub@proton.me</a><br>
-  No analytics, no cookies, nothing stored. This page is a single static file.
+<footer class="foot">
+  <span>© 2026 Goon. Built and run by one person.</span>
+  <nav aria-label="Footer">
+    <a href="about.html">About</a>
+    <a href="https://github.com/goonscrubbih">GitHub</a>
+    <a href="mailto:goonscrub@proton.me">Email</a>
+  </nav>
+  <span>No analytics and no cookies on this site.</span>
 </footer>
 
 </div>
 
 <script>
-document.querySelectorAll('[data-copy]').forEach(function(el){
+document.querySelectorAll('.wallet').forEach(function(el){
+  var hint = el.querySelector('.hint');
   el.addEventListener('click', function(){
-    var addr = el.dataset.addr || el.textContent.trim();
-    el.dataset.addr = addr;
-    navigator.clipboard.writeText(addr).then(function(){
-      el.textContent = 'Copied ✓';
+    navigator.clipboard.writeText(el.dataset.addr).then(function(){
+      hint.textContent = 'Copied';
       el.classList.add('copied');
-      setTimeout(function(){
-        el.textContent = addr;
-        el.classList.remove('copied');
-      }, 1200);
+      setTimeout(function(){ hint.textContent = 'Copy address'; el.classList.remove('copied'); }, 1600);
     });
   });
 });
