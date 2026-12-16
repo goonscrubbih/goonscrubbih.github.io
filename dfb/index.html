@@ -575,7 +575,7 @@ a.row:hover{transform:translateX(3px)}
       out[r.roster_id] = {
         team: String(nm).trim(),
         manager: String(u.display_name || "—").trim(),
-        isMJ: r.owner_id === Goon,
+        isMJ: false, // no house highlight for any team, Rage included (Goon, 12-16)
         wins: Number(s.wins)||0, losses: Number(s.losses)||0, ties: Number(s.ties)||0,
         pf: pf, pa: pa
       };
