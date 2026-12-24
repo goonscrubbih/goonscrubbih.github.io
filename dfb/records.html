@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>The Record Book &mdash; Dem Fantasy Boyz</title>
-<meta name="description" content="Who scored it, who got lucky, who got fleeced and who finished last. Every season since 2016, and a page for every manager.">
+<meta name="description" content="Who scored it, who got lucky, who got fleeced and who finished last. Every season since 2016, and a page for every owner.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="The Record Book">
-<meta property="og:description" content="Who scored it, who got lucky, who got fleeced and who finished last. Every season since 2016, and a page for every manager.">
+<meta property="og:description" content="Who scored it, who got lucky, who got fleeced and who finished last. Every season since 2016, and a page for every owner.">
 <meta property="og:url" content="https://goonscrubbih.github.io/dfb/records.html">
 <meta property="og:image" content="https://goonscrubbih.github.io/dfb/img/records.png?v=261224">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The Record Book">
-<meta name="twitter:description" content="Who scored it, who got lucky, who got fleeced and who finished last. Every season since 2016, and a page for every manager.">
+<meta name="twitter:description" content="Who scored it, who got lucky, who got fleeced and who finished last. Every season since 2016, and a page for every owner.">
 <meta name="twitter:image" content="https://goonscrubbih.github.io/dfb/img/records.png?v=261224">
 <meta name="theme-color" content="#EDF1F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1622" media="(prefers-color-scheme: dark)">
@@ -23,121 +23,53 @@
 <link rel="stylesheet" href="desk.css?v=2">
 <link rel="stylesheet" href="records.css?v=1">
 </head>
-<body data-base="">
+<body class="rb" data-base="">
 <div class="page">
 
 <header class="mast">
   <a class="brand" href="./" aria-label="Dem Fantasy Boyz News Desk home"><span class="wm">Dem Fantasy Boyz</span><span class="badge">News Desk</span></a>
-  <a class="back" href="./">&larr; News Desk</a>
+  <a class="back" href="./">All stories</a>
 </header>
 
-<section class="hed">
-  <h1>The Record Book</h1>
-  <p class="dek" id="dek">Who scored it, who got lucky, who got fleeced, and who finished last. Every season since 2016.</p>
-  <div class="by"><span class="live" id="pill"><span class="dot"></span><span id="pill-txt">Loading</span></span></div>
-</section>
-
-<div class="ticker" role="region" aria-label="Champions">
-  <span class="lbl"><span aria-hidden="true">🏆</span> Champions</span>
-  <div class="view" tabindex="0"><div class="track" id="champs"><div class="set"><span class="it">Loading champions</span></div></div></div>
+<main>
+<div class="top">
+  <div><h1>The Record Book</h1><p class="sub" id="sub">Every season since 2016.</p></div>
+  <div class="pick" id="pick"><button class="pick-btn" type="button">Choose an owner</button></div>
 </div>
 
-<section class="sec" id="find" style="margin-top:34px">
-  <div class="shead"><h2>Find your page</h2><span class="note">Your record against everyone is in there</span></div>
-  <div class="whos" id="who"><div class="wait">Loading</div></div>
-  <nav class="jump" aria-label="Jump to">
-    <a href="#week">This week</a><a href="#weeks">Weeks</a><a href="#games">Games</a><a href="#seasons">Seasons</a><a href="#luck">Luck</a><a href="#players">Players</a><a href="#trades">Trades</a><a href="#titles">Titles</a><a href="#shame">Last place</a>
-  </nav>
+<section class="part" id="all-time">
+  <div class="part-h"><h2>All time</h2><p>A gold chip is a title. Luck is wins above or below what the scores earned. Trades is net points won since 2022.</p></div>
+  <div class="part-b" id="all-time-box"><p class="wait">Loading the record book</p></div>
 </section>
 
-<section class="sec" id="week" hidden>
-  <div class="shead"><h2 id="week-h">This week</h2><span class="note" id="week-note"></span></div>
-  <div id="week-box"></div>
+<section class="part" id="records">
+  <div class="part-h"><h2>Records</h2><p>Open any line for the top ten.</p></div>
+  <div class="part-b" id="records-box"><p class="wait"></p></div>
 </section>
 
-<section class="sec" id="weeks">
-  <div class="shead"><h2>Weeks</h2></div>
-  <div class="seg" role="tablist" aria-label="Weeks">
-    <button class="tab on" type="button" role="tab" data-pane="w-most">Most</button>
-    <button class="tab" type="button" role="tab" data-pane="w-low">Fewest</button>
-    <button class="tab" type="button" role="tab" data-pane="w-loss">Best loss</button>
-    <button class="tab" type="button" role="tab" data-pane="w-win">Ugliest win</button>
+<section class="part" id="week" hidden>
+  <div class="part-h"><h2 id="week-h">This week</h2><p id="week-note"></p></div>
+  <div class="part-b" id="week-box"></div>
+</section>
+
+<section class="part" id="seasons">
+  <div class="part-h"><h2>Seasons</h2><p>Last place is whoever loses the toilet bowl final. It goes back to 2022.</p></div>
+  <div class="part-b" id="seasons-box"><p class="wait"></p></div>
+</section>
+
+<details class="how">
+  <summary>How these are counted</summary>
+  <div>
+    <p>ESPN years, 2016 to 2021, come from an export of the league's old site. Sleeper years, 2022 on, are saved here each week and topped up from Sleeper when you open the page. A week counts once its last game is final. A record list stops short of ten when the next spot is a tie that would not fit.</p>
+    <p>Records against an owner count every meeting: regular season, playoffs and consolation games, the same way the articles count them. ESPN kept only the playoff bracket, so its consolation games are missing. The Playoffs column counts only games with the title still on the line, so the third-place game is out.</p>
+    <p>Luck compares real wins with an all-play record: each week, the share of the other eleven teams a score would have beaten. Seasons, streaks and luck are regular season only.</p>
+    <p>Trades add up what each player scored in the new team's starting lineup, from the week of the deal to the end of that season, in weeks the team had a game. ESPN's trades aren't in the export. "Losses the bench would have won" means the best legal lineup on that roster beats the other team's score.</p>
   </div>
-  <div id="w-most"><div class="wait">Loading</div></div><div id="w-low" hidden></div><div id="w-loss" hidden></div><div id="w-win" hidden></div>
-</section>
-
-<section class="sec" id="games">
-  <div class="shead"><h2>Games and streaks</h2></div>
-  <div class="seg" role="tablist" aria-label="Games and streaks">
-    <button class="tab on" type="button" role="tab" data-pane="g-close">Closest</button>
-    <button class="tab" type="button" role="tab" data-pane="g-blow">Blowouts</button>
-    <button class="tab" type="button" role="tab" data-pane="g-win">Winning</button>
-    <button class="tab" type="button" role="tab" data-pane="g-lose">Losing</button>
-  </div>
-  <div id="g-close"><div class="wait">Loading</div></div><div id="g-blow" hidden></div><div id="g-win" hidden></div><div id="g-lose" hidden></div>
-</section>
-
-<section class="sec" id="seasons">
-  <div class="shead"><h2>Seasons</h2><span class="note">Regular season</span></div>
-  <div class="seg" role="tablist" aria-label="Seasons">
-    <button class="tab on" type="button" role="tab" data-pane="s-most">Most points</button>
-    <button class="tab" type="button" role="tab" data-pane="s-best">Best</button>
-    <button class="tab" type="button" role="tab" data-pane="s-worst">Worst</button>
-    <button class="tab" type="button" role="tab" data-pane="s-pa">Most against</button>
-  </div>
-  <div id="s-most"><div class="wait">Loading</div></div><div id="s-best" hidden></div><div id="s-worst" hidden></div><div id="s-pa" hidden></div>
-</section>
-
-<section class="sec" id="luck">
-  <div class="shead"><h2>Luck</h2><span class="note">Wins above or below what the scores earned</span></div>
-  <p class="intro">Play every team every week and your scores earn you a record. The schedule gives you a different one. This is the gap.</p>
-  <div class="seg" role="tablist" aria-label="Luck">
-    <button class="tab on" type="button" role="tab" data-pane="l-career">Career</button>
-    <button class="tab" type="button" role="tab" data-pane="l-up">Luckiest seasons</button>
-    <button class="tab" type="button" role="tab" data-pane="l-down">Unluckiest</button>
-  </div>
-  <div id="l-career"><div class="wait">Loading</div></div><div id="l-up" hidden></div><div id="l-down" hidden></div>
-</section>
-
-<section class="sec" id="players">
-  <div class="shead"><h2>Players</h2><span class="note">Points scored in a starting lineup</span></div>
-  <div class="seg" role="tablist" aria-label="Players">
-    <button class="tab on" type="button" role="tab" data-pane="p-game">One game</button>
-    <button class="tab" type="button" role="tab" data-pane="p-season">One season</button>
-  </div>
-  <div id="p-game"><div class="wait">Loading</div></div><div id="p-season" hidden></div>
-</section>
-
-<section class="sec" id="trades">
-  <div class="shead"><h2>The fleece ledger</h2><span class="note" id="t-note"></span></div>
-  <p class="intro">Every trade, scored by the points each side started afterward, that season. Tap one for the receipts.</p>
-  <div class="seg" role="tablist" aria-label="Trades">
-    <button class="tab on" type="button" role="tab" data-pane="t-best">Biggest fleeces</button>
-    <button class="tab" type="button" role="tab" data-pane="t-net">Career net</button>
-  </div>
-  <div id="t-best"><div class="wait">Loading</div></div><div id="t-net" hidden></div>
-</section>
-
-<section class="sec" id="titles">
-  <div class="shead"><h2>Titles</h2></div>
-  <div id="titles-box"><div class="wait">Loading</div></div>
-</section>
-
-<section class="sec" id="shame">
-  <div class="shead"><h2>Last place</h2><span class="note">Lost the toilet bowl final</span></div>
-  <div id="shame-box"><div class="wait">Loading</div></div>
-</section>
-
-<section class="method">
-  <h2>How these are counted</h2>
-  <p>ESPN years, 2016 to 2021, come from an export of the league's old site. Sleeper years, 2022 on, are saved here each week and topped up from Sleeper when you open the page. Games still being played are left out until the week is final.</p>
-  <p>Head-to-head records count every meeting: regular season, playoffs and consolation games, the same way the articles count them. ESPN only kept the playoff bracket, so its consolation games are missing. The Playoffs column counts games with the title still on the line, so not third place.</p>
-  <p>Luck compares real wins with an all-play record: each week, the share of the other eleven teams a score would have beaten. Seasons, streaks and luck are regular season only.</p>
-  <p>The ledger adds up what each player scored in his new team's starting lineup, from the week of the trade to the end of that season, in weeks that team had a game. Trades started counting in 2022, because ESPN's aren't in the export. "Lost with the win on the bench" means the best legal lineup on that roster would have won. Last place is the loser of Sleeper's toilet bowl final, so it starts in 2022 too.</p>
-</section>
+</details>
+</main>
 
 <footer class="foot">
-  <a href="./">&larr; Back to the News Desk</a>
+  <a href="./">News Desk</a>
   <span id="stamp"></span>
 </footer>
 

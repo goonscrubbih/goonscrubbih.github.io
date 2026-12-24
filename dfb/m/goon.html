@@ -23,22 +23,25 @@
 <link rel="stylesheet" href="../desk.css?v=2">
 <link rel="stylesheet" href="../records.css?v=1">
 </head>
-<body data-base="../" data-owner="871521045843226624">
+<body class="rb" data-base="../" data-owner="871521045843226624">
 <!-- Made by FantasyDraft/tools/record_book_build.py. Edit the template there, not this file. -->
 <div class="page">
 <header class="mast">
   <a class="brand" href="../" aria-label="Dem Fantasy Boyz News Desk home"><span class="wm">Dem Fantasy Boyz</span><span class="badge">News Desk</span></a>
-  <a class="back" href="../records.html">&larr; Record book</a>
+  <a class="back" href="../records.html">Record book</a>
 </header>
-<section class="hed">
-  <span class="chip flag">Record book</span>
-  <h1>Goon</h1>
-  <p class="dek" id="m-dek">Every season since 2016, every opponent, and every trade since 2022.</p>
-  <div class="by"><span class="live" id="pill"><span class="dot"></span><span id="pill-txt">Loading</span></span><button class="share" id="share" type="button" hidden>Share this page</button></div>
-</section>
-<main id="manager"><div class="wait">Loading Goon's record</div></main>
+<main>
+<div class="top">
+  <div>
+    <div class="pick" id="pick"><h1><button class="pick-btn" type="button" aria-label="Goon. Choose another owner"><span id="name">Goon</span></button></h1></div>
+    <p class="sub" id="sub">Every season since 2016, every opponent, and every trade since 2022.</p>
+  </div>
+  <button class="copy" id="share" type="button" hidden>Copy link</button>
+</div>
+<div id="owner"><p class="wait">Loading Goon's record</p></div>
+</main>
 <footer class="foot">
-  <a href="../records.html">&larr; The record book</a>
+  <a href="../records.html">The record book</a>
   <span id="stamp"></span>
 </footer>
 </div>

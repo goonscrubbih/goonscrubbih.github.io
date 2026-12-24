@@ -270,14 +270,9 @@
   const J = "\u2060–\u2060";                                // an en dash that never breaks across lines
   const score = (a, b) => pts(a) + J + pts(b), dash = (a, b) => a + J + b;
   const wl = x => dash(x.w, x.l) + (x.t ? J + x.t : "");
-  const dots = (...a) => a.filter(Boolean).join(" · ");
-  const tm = x => x.team === x.name ? "" : x.team;
   const when = (s, w) => s + ", Week " + w;
   const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
-  const ORD = ["", "", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Tenth"];
-  const nth = (i, what) => (i === 1 ? what.charAt(0).toUpperCase() + what.slice(1) : ORD[i] + "-" + what) + " ever";
   const link = m => { const a = el("a", "mlink", m.name); a.href = BASE + "m/" + m.slug + ".html"; return a; };
-  function pill(on, txt) { if ($("pill")) { $("pill-txt").textContent = txt; $("pill").className = on ? "live on" : "live"; } }
 
   const names = {};                                         // id -> {name, pos}
   function player(id) {
@@ -347,381 +342,302 @@
     }).catch(() => {});
   }
 
-  // ====================================================================== tables
-  function table(head, rows) {
-    const t = el("table", "tbl"), tr = el("tr"), tb = el("tbody");
-    head.forEach(h => tr.appendChild(el("th", h[1] || null, h[0])));
-    put(t, put(el("thead"), tr), tb);
-    rows.forEach(r => tb.appendChild(r));
-    return t;
-  }
-  function row(rank, name, sub, value, valueSub, m) {
-    const tr = el("tr");
-    if (rank) tr.appendChild(el("td", "rank", String(rank)));
-    const td = put(el("td", "team"), m ? link(m) : name, sub ? el("span", "sub", sub) : null);
-    const v = put(el("td", "r big"), value, valueSub ? el("span", "sub", valueSub) : null);
-    return put(tr, td, v);
-  }
-  // up to ten rows, five showing until "Show 10". Ties share a rank, and the list never stops halfway through one.
-  function ranked(id, head, data, val, make) {
-    const box = $(id);
-    if (!box) return;
-    box.textContent = "";
+  // ====================================================================== shared pieces
+  const chev = () => { const s = doc.createElementNS("http://www.w3.org/2000/svg", "svg"), p = doc.createElementNS("http://www.w3.org/2000/svg", "path");
+    s.setAttribute("viewBox", "0 0 12 12"); s.setAttribute("class", "chev"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", "M2.5 4.5 6 8l3.5-3.5"); s.appendChild(p); return s; };
+  // one gold chip per title; the only colour on these pages
+  const chips = n => { const s = el("span", "chips"); for (let i = 0; i < n; i++) s.appendChild(el("i")); if (n) { s.setAttribute("role", "img"); s.setAttribute("aria-label", n + (n === 1 ? " title" : " titles")); } return s; };
+  const owner = m => m.current ? link(m) : el("span", null, m.name);
+  const short = n => n.replace(/ (Jr\.|Sr\.|II|III|IV|V)$/, "");
+  const got = x => list(x.got.map(p => short(player(p.pid).name))), gave = x => list(x.gave.map(p => short(player(p.pid).name)));
+
+  // up to ten rows; ties share a rank, and the list never stops halfway through one
+  function topTen(data, val) {
     let top = data.slice(0, 10);
     if (data[10] && val(data[10]) === val(data[9])) { const cut = top.filter(x => val(x) !== val(data[10])); if (cut.length >= 5) top = cut; }
-    const rows = top.map(x => make(x, 1 + top.findIndex(y => val(y) === val(x))));
-    rows.slice(5).forEach(r => { r.hidden = true; });
-    box.appendChild(put(el("div", "box"), table([["#", "rank"], [head[0]], [head[1], "r"]], rows)));
-    if (rows.length > 5) {
-      const b = el("button", "more", "Show " + rows.length); b.type = "button";
-      b.addEventListener("click", () => { const open = rows[5].hidden; rows.slice(5).forEach(r => { r.hidden = !open; }); b.textContent = open ? "Show 5" : "Show " + rows.length; });
-      box.appendChild(b);
-    }
-  }
-  // a bar left or right of zero, with the number beside it
-  function diverging(id, head, data, val, sub, digits) {
-    const box = $(id);
-    if (!box) return;
-    box.textContent = "";
-    const max = Math.max(...data.map(m => Math.abs(val(m)))) || 1;
-    const rows = data.map(m => {
-      const v = val(m), tr = el("tr"), bar = el("span", "dv " + (v >= 0 ? "up" : "dn")), i = el("i");
-      i.style.width = (Math.abs(v) / max * 50).toFixed(1) + "%"; bar.appendChild(i); bar.setAttribute("aria-hidden", "true"); bar.title = m.name + ": " + sign(v, digits);
-      return put(tr, put(el("td", "team"), link(m), el("span", "sub", sub(m))), put(el("td", "bar"), bar), el("td", "r big", sign(v, digits)));
-    });
-    box.appendChild(put(el("div", "box"), table([[head[0]], ["", "bar"], [head[1], "r"]], rows)));
+    return top.map(x => [1 + top.findIndex(y => val(y) === val(x)), x]);
   }
 
-  const got = x => x.got.map(p => player(p.pid).name.replace(/ (Jr\.|Sr\.|II|III|IV|V)$/, "")).join(", ");
-  function tradeRow(t, me) {
-    const first = me || t.sides[0], rest = t.sides.filter(x => x !== first), d = el("details", "opp trade");
-    const s = el("summary"), left = el("div");
-    put(left, el("div", "nm wrap", first.name + " got " + (got(first) || "nothing")), el("div", "mg", rest.map(x => x.name + " got " + (got(x) || "nothing")).join(" · ") + " · " + when(t.season, t.week)));
-    put(s, left, el("div", "rec" + (me ? (first.net >= 0.5 ? " up" : first.net <= -0.5 ? " down" : "") : ""), sign(first.net, 0)));
-    const ch = el("span", "chev"); ch.setAttribute("aria-hidden", "true"); s.appendChild(ch); d.appendChild(s);
-    const bk = el("div", "bk");
-    t.sides.slice().sort((a, b) => (b === first) - (a === first)).forEach(x => {
-      const lu = put(el("div", "lu"), put(el("h4", null, x.name + " got"), el("span", null, "Points started after the trade"))), tb = el("tbody");
-      x.got.forEach(p => { const pl = player(p.pid); tb.appendChild(put(el("tr"), put(el("td", "p", pl.name), el("small", null, pl.pos)), el("td", "r", pts(p.p)))); });
-      tb.appendChild(put(el("tr", "tot"), el("td", null, "Total"), el("td", "r", pts(x.in))));
-      bk.appendChild(put(lu, put(el("table"), tb)));
+  // a trade that opens into its receipts. who: the name on the first line; from: whether the second line says who gave
+  function tradeRow(t, first, who, from) {
+    const rest = t.sides.filter(x => x !== first), d = el("details", "deal"), body = el("div", "receipts");
+    const say = (from ? "got " : "Got ") + (got(first) || "nothing") + (from ? " from " + list(rest.map(x => x.name)) : "") + " for " + (gave(first) || "nothing");
+    put(d, put(el("summary"), put(el("span", "who"), who, el("span", "yr", t.season), el("span", "ctx", say)), el("b", null, sign(first.net, 0)), chev()), body);
+    [first].concat(rest).forEach(x => {
+      const tb = el("tbody"); x.got.forEach(p => tb.appendChild(put(el("tr"), el("td", null, player(p.pid).name), el("td", "r", pts(p.p)))));
+      tb.appendChild(put(el("tr", "tot"), el("td", null, "Started after the trade"), el("td", "r", pts(x.in))));
+      body.appendChild(put(el("div"), el("h4", null, x.name + " got"), put(el("table"), tb)));
     });
-    d.appendChild(bk);
     return d;
+  }
+
+  // ====================================================================== the owner menu
+  // A disclosure button and a list of links. Arrow keys, Home, End and first letters move through it; Escape closes it.
+  function ownerMenu(D, host, currentId, go) {
+    const btn = host.querySelector(".pick-btn"), old = host.querySelector(".pick-menu"); if (old) old.remove();
+    const menu = el("div", "pick-menu"), glow = el("span", "pick-glow"), az = (a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+    glow.setAttribute("aria-hidden", "true"); menu.id = "owner-menu"; menu.hidden = true; btn.setAttribute("aria-controls", menu.id); btn.setAttribute("aria-expanded", "false");
+    if (!btn.querySelector(".chev")) btn.appendChild(chev());
+    const build = ms => { const ul = el("ul"); ms.sort(az).forEach(m => {
+      const a = el("a"); a.href = BASE + "m/" + m.slug + ".html"; if (m.id === currentId) a.setAttribute("aria-current", "page");
+      put(a, el("span", "n", m.name), chips(m.titles.length), el("span", "r", wl(m))); if (go) a.addEventListener("click", e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); shut(true); go(m.id, true); });
+      ul.appendChild(put(el("li"), a)); }); return ul; };
+    const now = build(D.all.filter(m => m.current)), past = build(D.all.filter(m => !m.current)), more = el("button", "pick-more", "Former owners"); more.type = "button"; past.hidden = true;
+    more.setAttribute("aria-expanded", "false"); more.addEventListener("click", () => { past.hidden = !past.hidden; more.setAttribute("aria-expanded", String(!past.hidden)); if (!past.hidden) past.querySelector("a").focus({ preventScroll: true }), past.scrollIntoView({ block: "nearest" }); });
+    put(menu, glow, now, more, past); host.appendChild(menu);
+
+    const links = () => Array.from(menu.querySelectorAll("ul:not([hidden]) a"));
+    const light = a => { if (!a) { glow.style.opacity = 0; return; } glow.style.opacity = 1; glow.style.width = a.offsetWidth + "px"; glow.style.height = a.offsetHeight + "px"; glow.style.transform = "translate(" + a.offsetLeft + "px," + a.offsetTop + "px)"; };
+    const here = () => menu.querySelector("[aria-current]");
+    const open = focus => { menu.hidden = false; menu.style.maxHeight = innerWidth <= 600 ? Math.max(300, innerHeight - menu.getBoundingClientRect().top - 14) + "px" : ""; menu.scrollTop = 0; btn.setAttribute("aria-expanded", "true"); host.classList.add("open"); glow.style.transition = "none"; light(here()); void glow.offsetWidth; glow.style.transition = ""; if (focus) (here() || links()[0]).focus({ preventScroll: true }); };
+    const shut = focus => { if (menu.hidden) return; menu.hidden = true; btn.setAttribute("aria-expanded", "false"); host.classList.remove("open"); if (focus) btn.focus({ preventScroll: true }); };
+    btn.onclick = e => menu.hidden ? open(e.detail === 0) : shut(false);
+    btn.onkeydown = e => { if (e.key === "ArrowDown") { e.preventDefault(); open(true); } };
+    menu.addEventListener("pointerover", e => { const a = e.target.closest("a"); if (a) light(a); });
+    menu.addEventListener("pointerleave", () => light(menu.contains(doc.activeElement) && doc.activeElement.tagName === "A" ? doc.activeElement : here()));
+    menu.addEventListener("focusin", e => { if (e.target.tagName === "A") light(e.target); });
+    menu.addEventListener("keydown", e => {
+      const l = links(), i = l.indexOf(doc.activeElement); let to = -1;
+      if (e.key === "Escape") { e.preventDefault(); shut(true); return; }
+      if (e.key === "ArrowDown") to = (i + 1) % l.length; else if (e.key === "ArrowUp") to = (i - 1 + l.length) % l.length; else if (e.key === "Home") to = 0; else if (e.key === "End") to = l.length - 1;
+      else if (e.key.length === 1 && /\S/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) { const k = e.key.toLowerCase(); to = l.findIndex((a, j) => j > i && a.textContent.toLowerCase().indexOf(k) === 0); if (to < 0) to = l.findIndex(a => a.textContent.toLowerCase().indexOf(k) === 0); }
+      if (to >= 0) { e.preventDefault(); l[to].focus(); }
+    });
+    host.onfocusout = e => { if (e.relatedTarget && !host.contains(e.relatedTarget)) shut(false); };
+    if (!host.dataset.on) { host.dataset.on = "1"; doc.addEventListener("pointerdown", e => { if (!host.contains(e.target)) { const m = host.querySelector(".pick-menu"), b = host.querySelector(".pick-btn"); if (m && !m.hidden) { m.hidden = true; b.setAttribute("aria-expanded", "false"); host.classList.remove("open"); } } }); }
   }
 
   // ====================================================================== the record book
   function drawBook(D) {
-    const L = lists(D), cur = D.latest, total = D.weekly.reduce((t, x) => t + x.p, 0);
-    $("dek").textContent = D.seasons.length + " seasons, " + D.games.length.toLocaleString("en-US") + " games and " + whole(total) + " points: ESPN from 2016 to 2021, Sleeper since. Who scored it, who got lucky, who got fleeced, and who finished last.";
-
-    // champions strip
-    const strip2 = el("div", "set");
-    D.seasons.slice().reverse().forEach(s => {
-      const g = D.games.filter(x => x.season === s.season && x.final)[0], it = put(el("span", "it"), el("span", "yr", s.season));
-      if (g) {
-        const w = g.win === g.a.id ? g.a : g.b, l = w === g.a ? g.b : g.a;
-        put(it, el("b", null, w.name), el("span", null, "beat " + l.name), el("span", "sc", score(w.p, l.p)));
-      } else { it.className += " open"; it.appendChild(el("b", null, s.done ? "No final on record" : "Title to be decided")); }
-      strip2.appendChild(it);
-    });
-    const track = $("champs"), copy = strip2.cloneNode(true);
-    track.textContent = ""; copy.setAttribute("aria-hidden", "true"); put(track, strip2, copy);
-    track.style.setProperty("--dur", Math.max(20, Math.round(strip2.scrollWidth / 45)) + "s");
-
-    // find your page
-    const grid = $("who"); grid.textContent = "";
-    D.all.filter(m => m.current).sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase())).forEach(m => { const a = link(m); a.className = "who"; grid.appendChild(a); });
-
-    const wkSub = x => dots(tm(x), when(x.season, x.week));
-    ranked("w-most", ["Manager", "Points"], L.most, x => x.p, (x, i) => row(i, null, wkSub(x), pts(x.p), null, D.mgr[x.id]));
-    ranked("w-low", ["Manager", "Points"], L.fewest, x => x.p, (x, i) => row(i, null, wkSub(x), pts(x.p), null, D.mgr[x.id]));
-    ranked("w-loss", ["Manager", "Points"], L.loss, x => x.p, (x, i) => row(i, null, "Lost to " + x.opp + "'s " + pts(x.oppP) + " · " + when(x.season, x.week), pts(x.p), null, D.mgr[x.id]));
-    ranked("w-win", ["Manager", "Points"], L.win, x => x.p, (x, i) => row(i, null, "Beat " + x.opp + "'s " + pts(x.oppP) + " · " + when(x.season, x.week), pts(x.p), null, D.mgr[x.id]));
-
-    const gm = (g, i) => { const w = g.win === g.a.id ? g.a : g.b, l = w === g.a ? g.b : g.a;
-      return row(i, w.name + " over " + l.name, score(w.p, l.p) + " · " + when(g.season, g.week) + (g.label ? " · " + g.label : ""), pts(g.margin)); };
-    ranked("g-close", ["Game", "Margin"], L.close, x => x.margin, gm);
-    ranked("g-blow", ["Game", "Margin"], L.blow, x => x.margin, gm);
-    const span = x => when(x.from.season, x.from.week) + " to " + (x.from.season === x.to.season ? "Week " + x.to.week : when(x.to.season, x.to.week));
-    const run = (x, i) => row(i, D.mgr[x.id].current ? null : x.name, span(x) + (x.active && !cur.done ? " · still going" : ""), String(x.n), null, D.mgr[x.id].current ? D.mgr[x.id] : null);
-    ranked("g-win", ["Manager", "Wins"], L.winRun, x => x.n, run);
-    ranked("g-lose", ["Manager", "Losses"], L.loseRun, x => x.n, run);
-
-    const live = x => x.live && x.n < 13 ? " · in progress" : "";
-    ranked("s-most", ["Manager", "Points"], L.points, x => x.pf, (x, i) => row(i, null, dots(tm(x), x.season, wl(x)) + live(x), pts(x.pf), null, D.mgr[x.id]));
-    ranked("s-best", ["Manager", "Record"], L.bestRec, x => x.pct, (x, i) => row(i, null, dots(tm(x), x.season, x.finish), wl(x), null, D.mgr[x.id]));
-    ranked("s-worst", ["Manager", "Record"], L.worstRec, x => x.pct, (x, i) => row(i, null, dots(tm(x), x.season), wl(x), null, D.mgr[x.id]));
-    ranked("s-pa", ["Manager", "Against a game"], L.against, x => x.paAvg, (x, i) => row(i, null, x.season + " · " + wl(x) + " · scored " + pts(x.pfAvg) + " a game" + live(x), pts(x.paAvg), sign(x.paDiff, 1) + " vs. league", D.mgr[x.id]));
-
-    diverging("l-career", ["Manager", "Luck"], L.careerLuck, m => m.luck, m => wl(m) + ", earned " + m.exp.toFixed(1) + " wins", 1);
-    const lk = (x, i) => row(i, null, x.season + " · " + wl(x) + ", earned " + x.exp.toFixed(1) + " wins" + (x.finish ? " · " + x.finish : ""), sign(x.luck, 1), null, D.mgr[x.id]);
-    ranked("l-up", ["Manager", "Luck"], L.lucky, x => x.luck, lk);
-    ranked("l-down", ["Manager", "Luck"], L.unlucky, x => x.luck, lk);
-
-    const pr = f => (x, i) => { const p = player(x.pid); return row(i, p.name, [p.pos, x.name, f(x)].filter(Boolean).join(" · "), pts(x.p)); };
-    ranked("p-game", ["Player", "Points"], L.game, x => x.p, pr(x => when(x.season, x.week)));
-    ranked("p-season", ["Player", "Points"], L.season, x => x.p, pr(x => x.season + ", " + x.n + " starts"));
-
-    const tb = $("t-best"); tb.textContent = "";
-    const opps = el("div", "opps"), ts = L.trades.slice(0, 10).map(t => tradeRow(t)); ts.forEach((n, i) => { n.hidden = i > 4; opps.appendChild(n); }); tb.appendChild(opps);
-    const mb = el("button", "more", "Show 10"); mb.type = "button";
-    mb.addEventListener("click", () => { const open = ts[5].hidden; ts.slice(5).forEach(n => { n.hidden = !open; }); mb.textContent = open ? "Show 5" : "Show 10"; }); tb.appendChild(mb);
-    diverging("t-net", ["Manager", "Net points"], L.traders, m => m.net, m => m.trades.length + (m.trades.length === 1 ? " trade" : " trades"), 0);
-    const f = D.trades.length; $("t-note").textContent = f + " trades since 2022";
-
-    drawTitles(D);
-    drawShame(D);
+    const s = D.latest;
+    $("sub").textContent = D.games.length.toLocaleString("en-US") + " games since " + D.seasons[0].season + ", through " + (s.done ? "the " + s.season + " final." : "Week " + s.through + ".");
+    ownerMenu(D, $("pick"), null, null);
+    allTime(D); records(D); week(D); seasons(D);
   }
 
-  function drawTitles(D) {
-    const box = $("titles-box"); box.textContent = "";
-    const l = D.all.slice().sort((a, b) => b.current - a.current || b.titles.length - a.titles.length || b.finals.length - a.finals.length || b.tw - a.tw || b.trips - a.trips || b.w - a.w);
-    const rows = l.map(m => {
-      const tr = el("tr", m.titles.length ? "champ" : null);
-      const sub = m.titles.length ? "Won " + list(m.titles) : m.finals.length ? "Lost the " + list(m.finals) + " final" : m.trips ? "No final yet" : "No playoffs yet";
-      put(tr, put(el("td", "team"), link(m), el("span", "sub", m.current ? sub : (m.titles.length ? sub + " · " : "") + "left after " + m.lastSeason)),
-        el("td", "r big", String(m.titles.length)), el("td", "r", dash(m.tw, m.tl)), el("td", "r", wl(m)));
-      if (!m.current) tr.hidden = true;
-      return tr;
-    });
-    box.appendChild(put(el("div", "box"), table([["Manager"], ["Titles", "r"], ["Playoffs", "r"], ["Record", "r"]], rows)));
-    const old = rows.filter(r => r.hidden), b = el("button", "more", "Show " + old.length + " former managers"); b.type = "button";
-    b.addEventListener("click", () => { const open = old[0].hidden; old.forEach(r => { r.hidden = !open; }); b.textContent = open ? "Hide former managers" : "Show " + old.length + " former managers"; });
-    if (old.length) box.appendChild(b);
+  // every owner, one line each; tap a heading to sort by it
+  const sorting = { key: "titles", up: false };
+  function allTime(D) {
+    const box = $("all-time-box"), title = (a, b) => b.titles.length - a.titles.length || b.finals.length - a.finals.length || b.tw - a.tw || b.trips - a.trips || b.w - a.w;
+    const pct = (w, l) => w + l ? w / (w + l) : -1;
+    const cols = [["owner", "Owner", "", (a, b) => b.name.toLowerCase().localeCompare(a.name.toLowerCase())], ["titles", "Titles", "r", (a, b) => title(b, a) * 1],
+      ["playoffs", "Playoffs", "r hide-s", (a, b) => pct(a.tw, a.tl) - pct(b.tw, b.tl) || a.tw - b.tw], ["record", "Record", "r", (a, b) => pct(a.w, a.l) - pct(b.w, b.l)],
+      ["luck", "Luck", "r", (a, b) => a.luck - b.luck], ["trades", "Trades", "r", (a, b) => a.net - b.net]];
+    const line = m => put(el("tr"), put(el("th", "owner"), owner(m)), put(el("td", "r"), chips(m.titles.length)), el("td", "r hide-s", m.tw || m.tl ? dash(m.tw, m.tl) : ""), el("td", "r", wl(m)), el("td", "r", sign(m.luck, 1)), el("td", "r", m.trades.length ? sign(m.net, 0) : ""));
+    const draw = () => {
+      const t = el("table", "grid"), hr = el("tr"), tb = el("tbody"), c = cols.filter(x => x[0] === sorting.key)[0];
+      cols.forEach(x => { const th = el("th", x[2] || null), b = el("button", null, x[1]); th.scope = "col"; b.type = "button"; if (x === c) th.setAttribute("aria-sort", sorting.up ? "ascending" : "descending");
+        b.addEventListener("click", () => { if (sorting.key === x[0]) sorting.up = !sorting.up; else { sorting.key = x[0]; sorting.up = false; } draw(); box.querySelectorAll("thead button")[cols.indexOf(x)].focus(); }); hr.appendChild(put(th, b)); });
+      const by = (a, b) => (sorting.up ? 1 : -1) * c[3](a, b);
+      D.all.filter(m => m.current).sort(by).forEach(m => tb.appendChild(line(m)));
+      box.textContent = ""; box.appendChild(put(t, put(el("thead"), hr), tb));
+    };
+    draw();
   }
 
-  function drawShame(D) {
-    const box = $("shame-box"); box.textContent = "";
-    const rows = D.shame.slice().reverse().map(x => row(null, D.mgr[x.id].current ? null : x.name, dots(tm(x), "lost " + score(x.oppP, x.p) + " to " + x.opp), x.season, null, D.mgr[x.id].current ? D.mgr[x.id] : null));
-    box.appendChild(put(el("div", "box"), table([["Last place"], ["Season", "r"]], rows)));
-    const tally = D.all.filter(m => m.last.length > 1).map(m => m.name + " has lost the last-place game " + (m.last.length === 2 ? "twice" : m.last.length + " times") + ".");
-    const s = D.latest, inIt = s.done ? [] : D.rows.filter(x => x.season === s.season && /toilet|for last/.test(x.finish)).map(x => x.name);
-    const p = el("p", "say", [tally.join(" "), inIt.length ? "Still in this year's toilet bowl: " + list(inIt) + "." : ""].filter(Boolean).join(" "));
-    if (p.textContent) box.appendChild(p);
-  }
-
-  // ---------------------------------------------------------------------- this week
-  function drawWeek(D) {
-    const s = D.latest, sec = $("week"), L = lists(D);
-    if (!sec) return;
-    const pairs = {}; (s.pairs || []).forEach(x => { (pairs[x.m] = pairs[x.m] || []).push(x.r); });
-    const g = Object.keys(pairs).map(k => pairs[k]).filter(p => p.length === 2);
-    const news = [];
-    const top = (label, x, v) => { if (x && String(x.season || (x.to && x.to.season)) === s.season) news.push([label, x.name, v]); };
-    top("Most points in a week", L.most[0], pts(L.most[0].p)); top("Fewest points in a week", L.fewest[0], pts(L.fewest[0].p));
-    top("Most points in a loss", L.loss[0], pts(L.loss[0].p)); top("Fewest points in a win", L.win[0], pts(L.win[0].p));
-    if (L.close[0].season === s.season) news.push(["Closest game", L.close[0].win === L.close[0].a.id ? L.close[0].a.name : L.close[0].b.name, pts(L.close[0].margin)]);
-    if (L.blow[0].season === s.season) news.push(["Biggest blowout", L.blow[0].win === L.blow[0].a.id ? L.blow[0].a.name : L.blow[0].b.name, pts(L.blow[0].margin)]);
-    top("Longest win streak", L.winRun[0], String(L.winRun[0].n)); top("Longest losing streak", L.loseRun[0], String(L.loseRun[0].n));
-    top("Most points in a season", L.points[0], pts(L.points[0].pf)); top("Best record", L.bestRec[0], wl(L.bestRec[0])); top("Worst record", L.worstRec[0], wl(L.worstRec[0]));
-    top("Luckiest season", L.lucky[0], sign(L.lucky[0].luck, 1)); top("Unluckiest season", L.unlucky[0], sign(L.unlucky[0].luck, 1));
-    if (L.game[0].season === s.season) news.push(["Best game by a player", player(L.game[0].pid).name, pts(L.game[0].p)]);
-    if (L.season[0].season === s.season) news.push(["Best season by a player", player(L.season[0].pid).name, pts(L.season[0].p)]);
-    if (L.trades[0].season === s.season) news.push(["Biggest fleece", L.trades[0].sides[0].name, sign(L.trades[0].gap, 0)]);
-
-    const out = $("week-box"); out.textContent = "";
-    if (!g.length && !news.length) { sec.hidden = true; return; }
-    sec.hidden = false;
-    if (g.length) {
-      $("week-h").textContent = "Week " + s.now; $("week-note").textContent = s.now >= s.pws ? "Playoffs" : "Regular season";
-      const label = (a, b) => {
-        const hit = (l, lb) => (l || []).filter(x => (x.t1 === a && x.t2 === b) || (x.t1 === b && x.t2 === a)).filter(x => s.pws + x.r - 1 === s.now)[0];
-        const w = hit(s.bracket), l = hit(s.lb), last = Math.max(0, ...s.bracket.map(x => x.r));
-        if (w) return { rank: w.p > 1 ? 2 : 0, t: w.p === 3 ? "Third place" : w.p === 5 ? "Fifth place" : w.r === last ? "Final" : w.r === last - 1 ? "Semifinal" : "First round" };
-        if (l) return { rank: l.p === 1 || !l.p ? 3 : 4, t: l.p === 1 ? "Last-place game" : l.p === 3 ? "Ninth place" : l.p === 5 ? "Seventh place" : "Toilet bowl" };
-        return { rank: 1, t: "" };
-      };
-      const items = g.map(p => ({ a: D.mgr[s.rosters[p[0]].owner], b: D.mgr[s.rosters[p[1]].owner], l: label(p[0], p[1]) })).filter(x => x.a && x.b).sort((x, y) => x.l.rank - y.l.rank);
-      const slate = el("div", "slate");
-      items.forEach(x => {
-        let o = x.a.vs.filter(v => v.id === x.b.id)[0], up = x.a, dn = x.b, text = "First meeting.";
-        if (o) {
-          if (o.l > o.w) { up = x.b; dn = x.a; o = up.vs.filter(v => v.id === dn.id)[0]; }
-          const last = o.games.slice().sort((m, n) => n.season - m.season || n.week - m.week); let k = 1;
-          while (k < last.length && last[k].win === last[0].win) k++;
-          const hot = last[0].win === up.id ? up.name : dn.name, lastG = last[0], hi = Math.max(lastG.a.p, lastG.b.p), lo = Math.min(lastG.a.p, lastG.b.p);
-          const num = k < 10 ? ["", "", "two", "three", "four", "five", "six", "seven", "eight", "nine"][k] : k, tied = o.w === o.l;
-          text = (tied ? "Tied " + dash(o.w, o.l) : up.name + " leads " + wl(o)) +
-            (k < 2 ? "" : tied ? ", and " + hot + " has won the last " + num : hot === up.name ? " and has won the last " + num : ", but " + hot + " has won the last " + num) +
-            ". Last time: " + hot + ", " + score(hi, lo) + ".";
-        }
-        const n = put(el("div", "g"), put(el("div", "res"), link(up), el("span", "l", " vs. "), link(dn)), el("div", "mg", x.l.t), el("div", "ln", text));
-        slate.appendChild(n);
+  // the index: one line per record, the top ten inside
+  function records(D) {
+    const L = lists(D), box = $("records-box"), M = x => D.mgr[x.id], names2 = g => { const w = g.win === g.a.id ? g.a : g.b, l = w === g.a ? g.b : g.a; return [w, l]; };
+    const span = x => when(x.from.season, x.from.week) + " to " + (x.from.season === x.to.season ? "Week " + x.to.week : when(x.to.season, x.to.week)) + (x.active && !D.latest.done ? ", still going" : "");
+    const wk = x => when(x.season, x.week), years = x => x.from.season === x.to.season ? x.to.season : x.from.season + " to " + x.to.season;
+    const game = g => ({ who: names2(g)[0].name + " over " + names2(g)[1].name, yr: g.season, ctx: score(names2(g)[0].p, names2(g)[1].p) + " in " + when(g.season, g.week) });
+    const pl = x => ({ who: player(x.pid).name, yr: x.season });
+    const rows = [
+      ["A week", [
+        ["Most points", L.most, x => x.p, x => pts(x.p), x => ({ m: M(x), yr: x.season, ctx: wk(x) })],
+        ["Fewest points", L.fewest, x => x.p, x => pts(x.p), x => ({ m: M(x), yr: x.season, ctx: wk(x) })],
+        ["Most points in a loss", L.loss, x => x.p, x => pts(x.p), x => ({ m: M(x), yr: x.season, ctx: "to " + x.opp + "'s " + pts(x.oppP) + " in " + wk(x) })],
+        ["Fewest points in a win", L.win, x => x.p, x => pts(x.p), x => ({ m: M(x), yr: x.season, ctx: "over " + x.opp + "'s " + pts(x.oppP) + " in " + wk(x) })],
+        ["Closest game", L.close, x => x.margin, x => pts(x.margin), game],
+        ["Biggest blowout", L.blow, x => x.margin, x => pts(x.margin), game]]],
+      ["A season", [
+        ["Most points", L.points, x => x.pf, x => pts(x.pf), x => ({ m: M(x), yr: x.season, ctx: x.season + ", " + wl(x) + (x.live && x.n < 13 ? " so far" : "") })],
+        ["Best record", L.bestRec, x => x.pct, x => wl(x), x => ({ m: M(x), yr: x.season, ctx: x.season + (x.finish ? ", " + low(x.finish) : "") })],
+        ["Worst record", L.worstRec, x => x.pct, x => wl(x), x => ({ m: M(x), yr: x.season, ctx: x.season })],
+        ["Most points against per game", L.against, x => x.paAvg, x => pts(x.paAvg), x => ({ m: M(x), yr: x.season, ctx: x.season + ", " + wl(x) + " while scoring " + pts(x.pfAvg) })],
+        ["Luckiest", L.lucky, x => x.luck, x => sign(x.luck, 1) + " wins", x => ({ m: M(x), yr: x.season, ctx: x.season + ", " + wl(x) + " on scores worth " + x.exp.toFixed(1) + " wins" })],
+        ["Unluckiest", L.unlucky, x => x.luck, x => sign(x.luck, 1) + " wins", x => ({ m: M(x), yr: x.season, ctx: x.season + ", " + wl(x) + " on scores worth " + x.exp.toFixed(1) + " wins" })]]],
+      ["A run", [
+        ["Longest win streak", L.winRun, x => x.n, x => x.n + " games", x => ({ m: M(x), yr: years(x), ctx: span(x) })],
+        ["Longest losing streak", L.loseRun, x => x.n, x => x.n + " games", x => ({ m: M(x), yr: years(x), ctx: span(x) })]]],
+      ["A player", [
+        ["Best game", L.game, x => x.p, x => pts(x.p), x => Object.assign(pl(x), { ctx: "for " + x.name + " in " + wk(x) })],
+        ["Best season", L.season, x => x.p, x => pts(x.p), x => Object.assign(pl(x), { ctx: "for " + x.name + " in " + x.season + ", " + x.n + " starts" })]]],
+      ["A trade", [["Biggest fleece", L.trades, x => x.gap, x => sign(x.gap, 0), x => ({ m: D.mgr[x.sides[0].id], yr: x.season, trade: x })]]]
+    ];
+    box.textContent = "";
+    rows.forEach(g => {
+      box.appendChild(el("h3", null, g[0]));
+      g[1].forEach(r => {
+        const top = topTen(r[1], r[2]); if (!top.length) return;
+        const first = r[4](top[0][1]), d = el("details", "rec"); d.name = "record";
+        put(d, put(el("summary"), el("span", "what", r[0]), put(el("span", "who"), first.m ? first.m.name : first.who, el("span", "yr", first.yr)), el("b", null, r[3](top[0][1])), chev()));
+        d.addEventListener("toggle", () => {
+          if (!d.open || d.dataset.built) return;
+          d.dataset.built = "1"; const ol = el("ol", "ten"); d.appendChild(ol);
+          top.forEach(x => {
+            const y = r[4](x[1]), li = el("li"), who = y.m ? owner(y.m) : el("span", null, y.who);
+            if (y.trade) { who.classList.add("own"); put(li, el("span", "rank", String(x[0])), tradeRow(y.trade, y.trade.sides[0], who, true)); li.className = "has-deal"; }
+            else put(li, el("span", "rank", String(x[0])), put(el("span", "who"), who, " ", el("span", "ctx", y.ctx)), el("b", null, r[3](x[1])));
+            ol.appendChild(li);
+          });
+        });
+        box.appendChild(d);
       });
-      out.appendChild(slate);
-      const say = stakes(D, items, L);
-      if (say.length) { const ul = el("ul", "stakes"); say.forEach(t => ul.appendChild(el("li", null, t))); put(out, el("h3", null, "On the line"), ul); }
-    } else { $("week-h").textContent = s.season; $("week-note").textContent = ""; }
-    if (news.length) {
-      const ul = el("div", "stats new"); news.forEach(n => ul.appendChild(put(el("div", "stat"), el("b", null, n[2]), el("span", null, n[0] + ": " + n[1])))); put(out, el("h3", null, "Records set in " + s.season), ul);
-    }
+    });
+  }
+  const low = t => t.charAt(0).toLowerCase() + t.slice(1);
+
+  // this week's games, and the one thing worth knowing about them
+  function week(D) {
+    const s = D.latest, sec = $("week"), pairs = {}; (s.pairs || []).forEach(x => { (pairs[x.m] = pairs[x.m] || []).push(x.r); });
+    const g = Object.keys(pairs).map(k => pairs[k]).filter(p => p.length === 2); sec.hidden = !g.length; if (!g.length) return;
+    const last = Math.max(0, ...s.bracket.map(x => x.r));
+    const label = (a, b) => {
+      const hit = l => (l || []).filter(x => ((x.t1 === a && x.t2 === b) || (x.t1 === b && x.t2 === a)) && s.pws + x.r - 1 === s.now)[0], w = hit(s.bracket), l = hit(s.lb);
+      if (w) return [w.p > 1 ? 2 : 0, w.p === 3 ? "Third place" : w.p === 5 ? "Fifth place" : w.r === last ? "Final" : w.r === last - 1 ? "Semifinal" : "First round"];
+      if (l) return [l.p === 1 || !l.p ? 3 : 4, l.p === 1 ? "Last-place game" : l.p === 3 ? "Ninth place" : l.p === 5 ? "Seventh place" : "Toilet bowl"];
+      return [1, ""];
+    };
+    const items = g.map(p => ({ a: D.mgr[s.rosters[p[0]].owner], b: D.mgr[s.rosters[p[1]].owner], l: label(p[0], p[1]) })).filter(x => x.a && x.b).sort((x, y) => x.l[0] - y.l[0]);
+    $("week-h").textContent = "Week " + s.now;
+    const t = el("table", "grid week"), tb = el("tbody");
+    items.forEach(x => {
+      const o = x.a.vs.filter(v => v.id === x.b.id)[0], flip = o && o.l > o.w, up = flip ? x.b : x.a, dn = flip ? x.a : x.b;
+      const say = !o ? "First meeting" : o.w === o.l ? "Tied " + dash(o.w, o.l) : up.name + " leads " + (flip ? dash(o.l, o.w) : dash(o.w, o.l)) + (o.t ? J + o.t : "");
+      tb.appendChild(put(el("tr"), put(el("th", "owner"), link(up), el("span", "v", " vs. "), link(dn), el("span", "ctx only-s", (x.l[1] ? x.l[1] + ", " : "") + (x.l[1] && !o ? "first meeting" : say))), el("td", "kind hide-s", x.l[1]), el("td", "r hide-s", say)));
+    });
+    $("week-box").textContent = ""; $("week-box").appendChild(put(t, tb));
+    const alive = []; items.forEach(x => { if (/^(Final|Semifinal|First round)$/.test(x.l[1])) alive.push(x.a, x.b); });
+    const most = Math.max(...D.all.map(m => m.titles.length)), can = alive.filter(m => m.titles.length === most && most).map(m => m.name), n = ["", "one title", "two titles", "three titles", "four titles", "five titles"][most + 1];
+    $("week-note").textContent = can.length && n ? list(can).replace(" and ", " or ") + " would be the first with " + n + "." : "";
   }
 
-  function stakes(D, items, L) {
-    const out = [], alive = [], sunk = [];
-    items.forEach(x => { if (/^(Final|Semifinal|First round)$/.test(x.l.t)) alive.push(x.a, x.b); if (/^(Toilet bowl|Last-place game)$/.test(x.l.t)) sunk.push(x.a, x.b); });
-    if (alive.length) {
-      const most = Math.max(...D.all.map(m => m.titles.length)), can = alive.filter(m => m.titles.length === most).map(m => m.name), none = alive.filter(m => !m.titles.length).map(m => m.name);
-      const word = ["", "one title", "two titles", "three titles", "four titles", "five titles", "six titles"][most + 1] || (most + 1) + " titles";
-      if (can.length) out.push(can.length === 1 ? can[0] + " would be the first with " + word + "." : list(can).replace(" and ", " or ") + " would be the first with " + word + ".");
-      if (none.length) out.push(list(none) + (none.length === 1 ? " has" : " have") + " never won one.");
-      const big = D.games.filter(g => g.kind === "title").reduce((b, g) => { [g.a, g.b].forEach(x => { if (!b || x.p > b.p) b = { p: x.p, name: x.name, g: g }; }); return b; }, null);
-      if (big) out.push("The most points ever with a title on the line: " + pts(big.p) + ", by " + big.name + " in the " + big.g.season + " " + (big.g.label === "First round" ? "first round" : big.g.label.toLowerCase()) + ".");
-    }
-    out.push("It takes " + pts(L.most[9].p) + " to crack the ten best weeks ever, and " + pts(L.fewest[9].p) + " or less to make the ten worst.");
-    const again = sunk.filter(m => m.last.length); again.forEach(m => out.push(m.name + " has already lost the last-place game in " + list(m.last) + "."));
-    D.all.filter(m => m.current && m.streak && m.streak.n >= 5 && m.streak.k !== "t" && !alive.length).forEach(m => {
-      const best = (m.streak.k === "w" ? L.winRun : L.loseRun)[0]; out.push(m.name + " has " + (m.streak.k === "w" ? "won " : "lost ") + m.streak.n + " straight. The record is " + best.n + ", by " + best.name + "."); });
-    return out;
+  // who won it, who finished last
+  function seasons(D) {
+    const t = el("table", "grid years"), tb = el("tbody"), hr = el("tr"); [["Season", null], ["Champion", null], ["Last place", "r"]].forEach(h => { const th = el("th", h[1], h[0]); th.scope = "col"; hr.appendChild(th); });
+    D.seasons.slice().reverse().forEach(s => {
+      const g = D.games.filter(x => x.season === s.season && x.final)[0], sh = D.shame.filter(x => x.season === s.season)[0], c = el("td", "who");
+      if (g) { const w = g.win === g.a.id ? g.a : g.b, l = w === g.a ? g.b : g.a; put(c, chips(1), owner(D.mgr[w.id]), " ", el("span", "ctx", "beat " + l.name + ", " + score(w.p, l.p))); }
+      else c.appendChild(el("span", "ctx", s.done ? "No final on record" : "To be decided"));
+      tb.appendChild(put(el("tr"), el("th", null, s.season), c, put(el("td", "r"), sh ? owner(D.mgr[sh.id]) : "")));
+    });
+    $("seasons-box").textContent = ""; $("seasons-box").appendChild(put(t, put(el("thead"), hr), tb));
   }
 
-  // ====================================================================== a manager's page
+  // ====================================================================== an owner's page
   const SLOT = { SUPER_FLEX: "SF", REC_FLEX: "W/T", WRRB_FLEX: "W/R", FLEX: "FLX", IDP_FLEX: "IDP" };
   function lineup(side, slots) {
-    const wrap = put(el("div", "lu"), put(el("h4", null, side.name), tm(side) ? el("span", null, side.team) : null)), tb = el("tbody"), rows = [];
-    let bench = 0, unknown = false, best = -Infinity;
-    side.lines.forEach((x, wi) => {
-      x.s.forEach((pid, i) => { const v = Number(x.sp[i]) || 0; rows.push({ slot: SLOT[slots[i]] || slots[i] || "", pid: pid, p: v, wk: side.lines.length > 1 ? wi + 1 : 0 }); if (v > best) best = v; });
-      if (x.bench == null) unknown = true; else bench += x.bench;
-    });
-    rows.forEach(r => {
-      const empty = !r.pid || r.pid === "0", pl = empty ? { name: "Empty slot", pos: "" } : player(r.pid);
-      const p = el("td", "p", pl.name), small = dots(pl.pos !== r.slot && !empty ? pl.pos : "", r.wk ? "Week " + r.wk + " of 2" : "");
-      if (small) p.appendChild(el("small", null, small));
-      tb.appendChild(put(el("tr", r.p === best && best > 0 ? "top" : null), el("td", "sl", r.slot), p, el("td", "r", pts(r.p))));
-    });
-    put(tb, put(el("tr", "tot"), el("td", "sl", ""), el("td", null, "Total"), el("td", "r", pts(side.p))), put(el("tr", "bn"), el("td", "sl", ""), el("td", null, "Left on the bench"), el("td", "r", unknown ? "—" : pts(bench))));
-    return put(wrap, put(el("table"), tb));
+    const tb = el("tbody"), rows = []; let bench = 0, unknown = false, best = -Infinity;
+    side.lines.forEach(x => { x.s.forEach((pid, i) => { const v = Number(x.sp[i]) || 0; rows.push([SLOT[slots[i]] || slots[i] || "", pid, v]); if (v > best) best = v; }); if (x.bench == null) unknown = true; else bench += x.bench; });
+    rows.forEach(r => tb.appendChild(put(el("tr", r[2] === best && best > 0 ? "hi" : null), el("td", "sl", r[0]), el("td", null, !r[1] || r[1] === "0" ? "Empty slot" : player(r[1]).name), el("td", "r", pts(r[2])))));
+    put(tb, put(el("tr", "tot"), el("td"), el("td", null, "Total"), el("td", "r", pts(side.p)))); if (!unknown) tb.appendChild(put(el("tr", "bn"), el("td"), el("td", null, "Left on the bench"), el("td", "r", pts(bench))));
+    return put(el("div"), el("h4", null, side.name), put(el("table"), tb));
   }
   function gameRow(g, me) {
-    const mine = g.a.id === me ? g.a : g.b, theirs = mine === g.a ? g.b : g.a, res = g.win === null ? "T" : g.win === me ? "W" : "L", d = el("details", "gm");
-    const tags = el("span", "tags"); if (g.label) tags.appendChild(el("span", "chip" + (g.label === "Final" ? " flag" : ""), g.label));
-    const ch = el("span", "chev"); ch.setAttribute("aria-hidden", "true");
-    d.appendChild(put(el("summary"), put(el("span", "wk"), el("b", null, g.season), " · Week " + g.weeks.join("–")), tags,
-      put(el("span", "sc"), el("span", "res " + res.toLowerCase(), res + " "), pts(mine.p) + " ", el("span", "l", "– " + pts(theirs.p))), ch));
-    d.addEventListener("toggle", () => { if (d.open && !d.dataset.built) { d.dataset.built = "1"; d.appendChild(put(el("div", "bk"), lineup(mine, g.slots), lineup(theirs, g.slots))); } });
+    const mine = g.a.id === me ? g.a : g.b, theirs = mine === g.a ? g.b : g.a, res = g.win === null ? "Tied" : g.win === me ? "Won" : "Lost", d = el("details", "game");
+    put(d, put(el("summary"), put(el("span", "who"), when(g.season, g.week), g.label ? el("span", "ctx", " " + low(g.label)) : null), el("span", "res " + res.toLowerCase(), res), el("b", null, score(mine.p, theirs.p)), chev()));
+    d.addEventListener("toggle", () => { if (d.open && !d.dataset.built) { d.dataset.built = "1"; d.appendChild(put(el("div", "receipts"), lineup(mine, g.slots), lineup(theirs, g.slots))); } });
     return d;
   }
 
-  function facts(D, m) {
-    const L = lists(D), f = [], R = rivals(m, D.mgr), rank = (l, x) => { const i = l.indexOf(x) + 1; return i && i <= 10 ? nth(i, l === L.most ? "best" : "worst") : ""; };
-    const wins = D.all.slice().sort(byDesc(x => x.w)).indexOf(m) + 1, cur = D.latest;
-    f.push(["Regular season", wl(m), wins <= 3 ? nth(wins, "most wins") : m.seasons + (m.seasons === 1 ? " season" : " seasons")]);
-    f.push(["With a title on the line", dash(m.tw, m.tl), m.titles.length ? "Won " + list(m.titles) : (m.trips ? "No title" : "No playoffs") + (m.current ? " yet" : "")]);
-    f.push(["Best week", pts(m.best.p), [when(m.best.season, m.best.week), rank(L.most, m.best)].filter(Boolean).join(". ")]);
-    f.push(["Worst week", pts(m.worst.p), [when(m.worst.season, m.worst.week), rank(L.fewest, m.worst)].filter(Boolean).join(". ")]);
-    if (m.current) {
-      f.push(["Owns", R.owns ? R.owns.name + ", " + wl(R.owns) : "Nobody", R.owns ? "Best record, five meetings or more" : "No winning record in five meetings or more"]);
-      f.push(["Owned by", R.owned ? R.owned.name + ", " + wl(R.owned) : "Nobody", R.owned ? "Worst record, five meetings or more" : "No losing record in five meetings or more"]);
-    }
-    f.push(["Luck", sign(m.luck, 1) + (Math.abs(m.luck).toFixed(1) === "1.0" ? " win" : " wins"), "Actual wins, minus the wins the scores earned"]);
-    const run = k => m.runs.filter(x => x.k === k).sort(byDesc(x => x.n))[0], at = x => x.from.season === x.to.season ? x.from.season : x.from.season + " to " + x.to.season;
+  function highs(D, m) {
+    const L = lists(D), f = [], NTH = ["", "", "second ", "third ", "fourth ", "fifth ", "sixth ", "seventh ", "eighth ", "ninth ", "tenth "],
+      place = (l, x, word) => { const i = l.indexOf(x) + 1; return i && i <= 10 ? (i === 1 ? "the " : NTH[i]) + word + " ever" : ""; };
+    const at = x => x.from.season === x.to.season ? x.to.season : x.from.season + " to " + x.to.season, run = k => m.runs.filter(x => x.k === k).sort(byDesc(x => x.n))[0], add = (k, v, n) => f.push([k, v, n.filter(Boolean).join(", ")]);
+    add("Best week", pts(m.best.p), [when(m.best.season, m.best.week), place(L.most, m.best, "best")]); add("Worst week", pts(m.worst.p), [when(m.worst.season, m.worst.week), place(L.fewest, m.worst, "worst")]);
     const w = run("w"), l = run("l");
-    if (w) f.push(["Longest win streak", String(w.n), at(w) + (w === L.winRun[0] ? ". The league record" : "")]);
-    if (l) f.push(["Longest losing streak", String(l.n), at(l) + (l === L.loseRun[0] ? ". The league record" : "")]);
-    if (m.players[0]) f.push(["Most points started", m.players[0].player, whole(m.players[0].p) + " points in " + m.players[0].n + " starts"]);
+    if (w) add("Longest win streak", w.n + (w.n === 1 ? " game" : " games"), [at(w), w === L.winRun[0] ? "the league record" : ""]);
+    if (l) add("Longest losing streak", l.n + (l.n === 1 ? " game" : " games"), [at(l), l === L.loseRun[0] ? "the league record" : ""]);
+    if (m.players[0]) add("Most points from one player", whole(m.players[0].p), [m.players[0].player, m.players[0].n + " starts"]);
     if (m.trades.length > 1) {
-      const t = m.trades.slice().sort(byDesc(x => x.me.net)), tell = x => x.t.season + ": got " + got(x.me) + " for " + x.me.gave.map(p => player(p.pid).name.replace(/ (Jr\.|Sr\.|II|III|IV|V)$/, "")).join(", ");
-      if (t[0].me.net > 0) f.push(["Best trade", sign(t[0].me.net, 0), tell(t[0])]);
-      if (t[t.length - 1].me.net < 0) f.push(["Worst trade", sign(t[t.length - 1].me.net, 0), tell(t[t.length - 1])]);
+      const t = m.trades.slice().sort(byDesc(x => x.me.net)), b = t[0], w2 = t[t.length - 1], tell = x => [x.t.season, got(x.me) + " for " + gave(x.me)];
+      if (b.me.net >= 0.5) add("Best trade", sign(b.me.net, 0), tell(b)); if (w2.me.net <= -0.5) add("Worst trade", sign(w2.me.net, 0), tell(w2));
     }
-    if (Number(m.lastSeason) >= 2022) f.push(["Lost with the win on the bench", String(m.benchLosses), "Since 2022"]);
-    if (m.last.length) f.push(["Last-place finishes", String(m.last.length), list(m.last)]);
+    if (Number(m.lastSeason) >= 2022) add("Losses the bench would have won", String(m.benchLosses), ["Since 2022"]);
+    if (m.last.length) add("Last-place finishes", String(m.last.length), [list(m.last)]);
     const sw = m.current && D.swap[m.id];
     if (sw && sw[0].n >= 4) {
       const me = sw.filter(x => x.own)[0], hi = sw.slice().sort((a, b) => b.w - a.w || a.own - b.own)[0], lo = sw.slice().sort((a, b) => a.w - b.w)[0], rec = x => dash(x.w, x.n - x.w);
-      f.push(["Best schedule this season", rec(hi), hi.w === me.w ? "No schedule beats the one drawn" : "With " + hi.name + "'s. It went " + rec(me)]);
-      f.push(["Worst schedule this season", rec(lo), lo.w === me.w ? "The one drawn. Nothing was worse" : "With " + lo.name + "'s"]);
+      add("This season with the best schedule", rec(hi), [hi.w === me.w ? "Nothing beats the one drawn" : hi.name + "'s schedule"]);
+      add("This season with the worst schedule", rec(lo), [lo.w === me.w ? "The one drawn" : lo.name + "'s schedule"]);
     }
     return f;
   }
 
-  function drawManager(D, id) {
-    const m = D.mgr[id], main = $("manager"); main.textContent = "";
-    if (!m) { main.appendChild(el("div", "err", "No games on record for this manager.")); return; }
-    const sec = (h, note) => { const s = el("section", "sec"); put(s, put(el("div", "shead"), el("h2", null, h), note ? el("span", "note", note) : null)); main.appendChild(s); return s; };
-    const grid = el("div", "facts"); facts(D, m).forEach(x => grid.appendChild(put(el("div", "f"), el("span", "k", x[0]), el("b", null, x[1]), el("span", "s", x[2])))); main.appendChild(grid);
+  function drawOwner(D, id) {
+    const m = D.mgr[id], main = $("owner"); main.textContent = "";
+    if (!m) { main.appendChild(el("p", "err", "No games on record for this owner.")); return; }
+    doc.title = m.name + ": career record — Dem Fantasy Boyz"; $("name").textContent = m.name;
+    const kids = $("name").parentNode; const oldChips = kids.querySelector(".chips"); if (oldChips) oldChips.remove(); $("name").insertAdjacentElement("afterend", chips(m.titles.length));
+    const N = ["", "One season", "Two seasons", "Three seasons", "Four seasons", "Five seasons", "Six seasons", "Seven seasons", "Eight seasons", "Nine seasons", "Ten seasons", "Eleven seasons", "Twelve seasons"];
+    $("sub").textContent = (m.current && m.team && m.team !== m.name ? m.team + (/[.!?]$/.test(m.team) ? " " : ". ") : "") + (N[m.seasons] || m.seasons + " seasons") + (m.titles.length ? ", champion in " + list(m.titles) + "." : m.current ? ", no title yet." : ", left after " + m.lastSeason + ".");
+    const sec = (h, note) => { const s = el("section", "part"), b = el("div", "part-b"); put(s, put(el("div", "part-h"), el("h2", null, h), note ? el("p", null, note) : null), b); main.appendChild(s); return b; };
 
-    const vs = sec("Against everyone", "Every meeting, playoffs and consolation included"), opps = el("div", "opps"); vs.appendChild(opps);
-    m.vs.forEach(o => {
-      const d = el("details", "opp"), ch = el("span", "chev"); ch.setAttribute("aria-hidden", "true");
-      put(d, put(el("summary"), put(el("div"), el("div", "nm", o.name), el("div", "mg", dots(D.mgr[o.id].current ? o.team : "Left after " + D.mgr[o.id].lastSeason, o.tw || o.tl ? "with a title on the line " + dash(o.tw, o.tl) : ""))),
-        put(el("div"), el("div", "rec" + (o.w > o.l ? " up" : o.w < o.l ? " down" : ""), wl(o)), el("div", "pf", (o.pf / o.games.length).toFixed(1) + " to " + (o.pa / o.games.length).toFixed(1) + " a game")), ch));
-      d.addEventListener("toggle", () => {
-        if (!d.open || d.dataset.built) return;
-        d.dataset.built = "1"; const gl = el("div", "games");
-        o.games.slice().sort((a, b) => b.season - a.season || b.week - a.week).forEach(g => gl.appendChild(gameRow(g, m.id)));
-        const go = link(D.mgr[o.id]); go.className = "go"; go.textContent = o.name + "'s page →"; put(gl, go); d.appendChild(gl);
-      });
-      opps.appendChild(d);
-    });
+    const nums = el("dl", "nums"); [["Record", wl(m)], ["Playoffs", m.tw || m.tl ? dash(m.tw, m.tl) : "None"], ["Luck", sign(m.luck, 1)], ["Trades", m.trades.length ? sign(m.net, 0) : "None"]].forEach(x => nums.appendChild(put(el("div"), el("dt", null, x[0]), el("dd", null, x[1])))); main.appendChild(nums);
 
-    const se = sec("Season by season"), rows = m.rows.slice().reverse().map(x => put(el("tr", x.place === 1 ? "champ" : null), put(el("td", "team", x.season), tm(x) ? el("span", "sub", x.team) : null),
-      el("td", "r", wl(x)), el("td", "r hide-s", pts(x.pf)), el("td", "r hide-s", sign(x.luck, 1)), el("td", "r", x.finish || (x.live ? "In progress" : ""))));
-    se.appendChild(put(el("div", "box"), table([["Season"], ["Record", "r"], ["Points", "r hide-s"], ["Luck", "r hide-s"], ["Finish", "r"]], rows)));
+    // opponents, best record at the top, so the list says who owns whom
+    const pct = o => (o.w + o.t / 2) / o.games.length, vs = sec("Opponents", "Best record first. Every meeting counts, playoffs and consolation too.");
+    const opp = o => {
+      const d = el("details", "opp"); d.name = "opponent";
+      put(d, put(el("summary"), put(el("span", "who"), o.name, el("span", "ctx", (o.pf / o.games.length).toFixed(1) + " to " + (o.pa / o.games.length).toFixed(1) + " a game")), el("b", null, wl(o)), chev()));
+      d.addEventListener("toggle", () => { if (!d.open || d.dataset.built) return; d.dataset.built = "1"; const gl = el("div", "games"); o.games.slice().sort((a, b) => b.season - a.season || b.week - a.week).forEach(g => gl.appendChild(gameRow(g, m.id))); d.appendChild(gl); });
+      return d;
+    };
+    const order = l => l.sort((a, b) => pct(b) - pct(a) || b.games.length - a.games.length), now = order(m.vs.filter(o => D.mgr[o.id].current)), past = order(m.vs.filter(o => !D.mgr[o.id].current));
+    now.forEach(o => vs.appendChild(opp(o)));
+    if (past.length) { if (!now.length) past.forEach(o => vs.appendChild(opp(o))); else { const b = el("button", "more", "Show " + past.length + (past.length === 1 ? " former owner" : " former owners")); b.type = "button"; b.addEventListener("click", () => { b.remove(); past.forEach(o => vs.appendChild(opp(o))); }); vs.appendChild(b); } }
 
-    if (m.trades.length) {
-      const t = sec("Trades", m.trades.length + " since 2022, net " + sign(m.net, 0) + " points"), box = el("div", "opps"); t.appendChild(box);
-      m.trades.slice().sort((a, b) => b.t.season - a.t.season || b.t.when - a.t.when).forEach(x => box.appendChild(tradeRow(x.t, x.me)));
-    }
-    const pl = sec("Best players", "Points started for " + m.name + ", every season"), pr = m.players.slice(0, 5).map((c, i) => row(i + 1, c.player, [c.pos, c.first === c.last ? c.first : c.first + " to " + c.last, c.n + " starts"].filter(Boolean).join(" · "), pts(c.p)));
-    pl.appendChild(put(el("div", "box"), table([["#", "rank"], ["Player"], ["Points", "r"]], pr)));
+    const hi = sec("Highs and lows"), dl = el("dl", "facts"); highs(D, m).forEach(x => dl.appendChild(put(el("div"), put(el("dt"), x[0], el("span", "ctx", x[2])), el("dd", null, x[1])))); hi.appendChild(dl);
 
-    const b = $("share"), url = location.href.split(/[?#]/)[0];
-    if (b && !b.dataset.on && (navigator.share || navigator.clipboard)) {
-      b.dataset.on = "1"; b.hidden = false;
-      b.addEventListener("click", () => {
-        if (navigator.share && matchMedia("(pointer:coarse)").matches) navigator.share({ title: m.name + ": the career record", url: url }).catch(() => {});
-        else navigator.clipboard.writeText(url).then(() => { b.textContent = "Link copied"; setTimeout(() => { b.textContent = "Share this page"; }, 1800); }).catch(() => { b.textContent = url; });
-      });
-    }
+    const se = sec("Seasons", "Luck is wins above or below what the scores earned."), t = el("table", "grid"), tb = el("tbody"), hr = el("tr");
+    [["Season", null], ["Record", "r"], ["Points", "r hide-s"], ["Luck", "r"], ["Finish", "r"]].forEach(h => { const th = el("th", h[1], h[0]); th.scope = "col"; hr.appendChild(th); });
+    m.rows.slice().reverse().forEach(x => tb.appendChild(put(el("tr"), el("th", null, x.season), el("td", "r", wl(x)), el("td", "r hide-s", pts(x.pf)), el("td", "r", sign(x.luck, 1)), put(el("td", "r fin"), x.place === 1 ? chips(1) : null, x.finish || (x.live ? "In progress" : "")))));
+    se.appendChild(put(t, put(el("thead"), hr), tb));
+
+    if (m.trades.length) { const tr = sec("Trades", "Net points each deal was worth, counting only games started after it."); m.trades.slice().sort((a, b) => b.t.season - a.t.season || b.t.when - a.t.when).forEach(x => tr.appendChild(tradeRow(x.t, x.me, el("span", "own", list(x.t.sides.filter(y => y !== x.me).map(y => y.name))), false))); }
   }
 
   // ====================================================================== start
-  function tabs() {
-    doc.querySelectorAll(".seg").forEach(seg => {
-      const t = Array.from(seg.querySelectorAll(".tab"));
-      const pick = x => t.forEach(y => { const on = y === x; y.className = on ? "tab on" : "tab"; y.setAttribute("aria-selected", on); y.tabIndex = on ? 0 : -1; const q = $(y.dataset.pane); q.hidden = !on; q.setAttribute("role", "tabpanel"); });
-      t.forEach((x, i) => {
-        x.addEventListener("click", () => pick(x));
-        x.addEventListener("keydown", e => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { const n = t[(i + d + t.length) % t.length]; pick(n); n.focus(); } });
-      });
-      pick(t[0]);
-    });
-  }
-  function clean() {                                        // caches the old page left behind
-    try { Object.keys(localStorage).forEach(k => { if (k.indexOf("dfb-records-v1:") === 0) localStorage.removeItem(k); }); } catch (e) { /* private mode */ }
-  }
-
   function start() {
-    const owner = body.getAttribute("data-owner");
-    let moved = false;                                      // once the reader scrolls, a #link stops pulling the page around
-    ["wheel", "touchmove", "keydown"].forEach(e => root.addEventListener(e, () => { moved = true; }, { once: true, passive: true }));
-    clean(); tabs();
+    let id = body.getAttribute("data-owner"), D, moved = false;
+    ["wheel", "touchmove", "keydown"].forEach(e => root.addEventListener(e, () => { moved = true; }, { once: true, passive: true }));   // then a #link stops pulling the page around
+    try { Object.keys(localStorage).forEach(k => { if (k.indexOf("dfb-records-v1:") === 0) localStorage.removeItem(k); }); } catch (e) { /* private mode */ }
+
+    // switch owners in place, with the address bar and the back button kept honest
+    const show = (to, push) => {
+      if (!D.mgr[to] || to === id) return;
+      id = to; if (push) history.pushState({}, "", D.mgr[to].slug + ".html");
+      const go = () => { drawOwner(D, id); ownerMenu(D, $("pick"), id, show); };
+      if (doc.startViewTransition && !matchMedia("(prefers-reduced-motion:reduce)").matches) doc.startViewTransition(go); else go();
+    };
+    if (id) root.addEventListener("popstate", () => { const s = location.pathname.split("/").pop().replace(".html", ""), m = D && D.all.filter(x => x.slug === s)[0]; if (m) show(m.id, false); });
+
     Promise.all([file("espn-2016-2021.json").catch(() => null), file("sleeper.json")]).then(res => {
       const espn = res[0], data = res[1];
       if (espn) Object.keys(espn.names || {}).forEach(k => { const p = espn.names[k]; names[k] = { name: ((p.first_name || "") + " " + (p.last_name || "")).trim(), pos: p.position || "" }; });
       Object.keys(data.names).forEach(k => { names[k] = { name: data.names[k][0], pos: data.names[k][1] }; });
-      let D;
       const draw = () => {
-        const seasons = ((espn && espn.seasons) || []).concat(data.seasons).sort((a, b) => a.season - b.season);
-        D = crunch(seasons, data.nick, player);
-        const old = !owner && (location.hash.match(/^#vs-(.+)$/) || [])[1];
+        D = crunch(((espn && espn.seasons) || []).concat(data.seasons).sort((a, b) => a.season - b.season), data.nick, player);
+        const old = !id && (location.hash.match(/^#vs-(.+)$/) || [])[1];
         if (old && D.mgr[old]) { location.replace(BASE + "m/" + D.mgr[old].slug + ".html"); return; }
-        if (owner) drawManager(D, owner); else { drawBook(D); drawWeek(D); }
+        if (id) { drawOwner(D, id); ownerMenu(D, $("pick"), id, show); } else drawBook(D);
         const to = !moved && location.hash.length > 1 && $(location.hash.slice(1)); if (to) to.scrollIntoView();
       };
       const stamp = t => { if ($("stamp")) $("stamp").textContent = t; };
-      const through = () => { const s = D.latest; return s.season + (s.done ? " final" : " through Week " + s.through); };
-      draw(); pill(false, through());
-      return topUp(data).then(fresh => { if (fresh) draw(); pill(true, through()); stamp("Checked " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })); })
-        .catch(() => { pill(false, through()); stamp("Sleeper didn't answer. Showing the saved copy."); });
+      draw();
+      return topUp(data).then(fresh => { if (fresh) draw(); stamp("Checked with Sleeper at " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "."); })
+        .catch(() => stamp("Sleeper didn't answer, so this is the saved copy."));
     }).catch(e => {
-      pill(false, "Offline");
-      doc.querySelectorAll(".wait").forEach(n => { n.className = "err"; n.textContent = "The record book didn't load. Try again in a minute."; });
+      doc.querySelectorAll(".wait").forEach((n, i) => { if (!i) n.textContent = "The record book didn't load. Check your connection and reload the page."; else n.closest(".part").hidden = true; });
       if (root.console) root.console.error(e);
     });
+    const c = $("share");
+    if (c && navigator.clipboard) { c.hidden = false; c.addEventListener("click", () => {
+      const url = location.href.split(/[?#]/)[0];
+      if (navigator.share && matchMedia("(pointer:coarse)").matches) navigator.share({ title: doc.title, url: url }).catch(() => {});
+      else navigator.clipboard.writeText(url).then(() => { c.textContent = "Link copied"; setTimeout(() => { c.textContent = "Copy link"; }, 1800); });
+    }); }
   }
   if (doc.readyState !== "loading") start(); else doc.addEventListener("DOMContentLoaded", start);
 })(typeof window !== "undefined" ? window : globalThis);
