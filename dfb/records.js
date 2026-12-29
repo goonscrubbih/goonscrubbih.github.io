@@ -1,6 +1,7 @@
 /* Dem Fantasy Boyz record book. Draws records.html and every page in m/.
    Data: data/espn-2016-2021.json (one-time export) + data/sleeper.json (made by FantasyDraft/tools/record_book_build.py),
-   topped up in the browser with any week that went final after that file was made.
+   topped up in the browser with any week that went final after that file was made. data/drafts.json (tools/draft_book.py)
+   splits every record into draft + moves + luck; data/picks.json, every pick, is fetched when somebody opens a draft.
    crunch() is pure: the tests and the share cards run it in Node. */
 (function (root) {
   "use strict";
@@ -22,8 +23,8 @@
     return s.prt === 1 && r === lastRound ? [w, w + 1] : [w];
   }
 
-  /* seasons: oldest first. nick: owner id -> printed name. player(id) -> {name, pos} */
-  function crunch(seasons, nick, player) {
+  /* seasons: oldest first. nick: owner id -> printed name. player(id) -> {name, pos}. drafts: data/drafts.json, or nothing */
+  function crunch(seasons, nick, player, drafts) {
     const mgr = {}, games = [], weekly = [], pGame = [], pSeason = {}, pCareer = {}, rows = [], trades = [], shame = [];
     const latest = seasons[seasons.length - 1];
 
@@ -34,7 +35,7 @@
         const r = s.rosters[rid], id = String(r.owner);
         const name = nick[id] || r.name || "No manager";
         const m = mgr[id] || (mgr[id] = { id: id, name: name, slug: slug(name), first: s.season, seasons: 0, w: 0, l: 0, t: 0, tw: 0, tl: 0,
-          exp: 0, trips: 0, titles: [], finals: [], last: [], rows: [], games: [], trades: [], net: 0, benchLosses: 0 });
+          exp: 0, trips: 0, titles: [], finals: [], last: [], rows: [], games: [], trades: [], net: 0, benchLosses: 0, draft: 0, moves: 0, drafted: 0 });
         m.team = r.team; m.lastSeason = s.season; m.current = s === latest; m.seasons++;
         own[rid] = { m: m, id: id, name: name, team: r.team };
         const x = row[rid] = { season: s.season, id: id, name: name, team: r.team, w: 0, l: 0, t: 0, n: 0, pf: 0, pa: 0, exp: 0, live: !s.done, finish: "", place: 0 };
@@ -172,6 +173,11 @@
       x.pf = r2(x.pf); x.luck = x.w + x.t / 2 - x.exp; x.pct = x.n ? (x.w + x.t / 2) / x.n : 0;
       x.paAvg = x.n ? x.pa / x.n : 0; x.pfAvg = x.n ? x.pf / x.n : 0; x.paDiff = x.paAvg - avg[x.season][0] / Math.max(1, avg[x.season][1]);
       mgr[x.id].exp += x.exp;
+      // where the wins above or below even came from: draft + moves + luck, always adding up. Weeks the draft file has not seen count as even.
+      const f = drafts && drafts.seasons[x.season], v = f && f.wins[x.id], m = mgr[x.id];
+      if (v == null || !x.n) return;
+      x.draft = v - f.games / 2; x.moves = x.exp - v - (x.n - f.games) / 2; x.rank = f.rank[x.id]; x.top = f.top[x.id];
+      m.draft += x.draft; m.moves += x.moves; m.drafted++;
     });
     const all = Object.keys(mgr).map(k => mgr[k]).filter(m => !orphan(m.id));
     all.forEach(m => {
@@ -194,7 +200,7 @@
     });
 
     return { seasons: seasons, latest: latest, mgr: mgr, all: all, games: games, weekly: weekly, rows: rows, runs: runs, trades: trades, shame: shame,
-      pGame: pGame, pSeason: Object.keys(pSeason).map(k => pSeason[k]), swap: swap(latest, nick) };
+      pGame: pGame, pSeason: Object.keys(pSeason).map(k => pSeason[k]), swap: swap(latest, nick), drafts: drafts && drafts.seasons ? drafts : null };
   }
 
   // This season's record with every other team's schedule. { owner id: [{name, w, n}] }
@@ -219,6 +225,7 @@
   // The lists behind every table, best first. One place, so the page, the tests and the cards agree.
   function lists(D) {
     const wk = D.weekly.filter(x => x.p > 0), full = D.rows.filter(x => x.n >= 13), some = D.rows.filter(x => x.n >= 4);
+    const dr = D.rows.filter(x => x.draft != null && x.n >= 13), pick = l => (l || []).map(p => ({ season: p[0], id: p[1], player: p[2], round: p[4], spot: p[5], p: p[6], n: p[7], over: p[8] }));
     const reg = D.runs.filter(x => x.k !== "t"), g = D.games.filter(x => x.win !== null), hi = x => Math.max(x.a.p, x.b.p);
     return {
       most: wk.slice().sort(byDesc(x => x.p)),
@@ -235,6 +242,8 @@
       against: some.slice().sort(byDesc(x => x.paAvg)),
       lucky: full.slice().sort(byDesc(x => x.luck)),
       unlucky: full.slice().sort((a, b) => a.luck - b.luck),
+      bestPick: pick(D.drafts && D.drafts.best), worstPick: pick(D.drafts && D.drafts.worst),
+      bestDraft: dr.slice().sort(byDesc(x => x.draft)), worstDraft: dr.slice().sort((a, b) => a.draft - b.draft), rescue: dr.slice().sort(byDesc(x => x.moves)),
       game: D.pGame.slice().sort(byDesc(x => x.p)),
       season: D.pSeason.slice().sort(byDesc(x => x.p)),
       trades: D.trades.slice().sort(byDesc(x => x.gap)),
@@ -251,7 +260,17 @@
     return { owns: up || null, owned: down || null };
   }
 
-  const core = { crunch: crunch, lists: lists, rivals: rivals, slug: slug, strip: strip };
+  // One plain sentence from three numbers, per season. No text per owner, so it works for any league.
+  function verdict(m) {
+    if (m.drafted < 3) return "";                           // one or two drafts say nothing about anybody
+    const lvl = v => v / m.drafted >= 0.35 ? 1 : v / m.drafted <= -0.35 ? -1 : 0, d = lvl(m.draft), a = lvl(m.moves), k = lvl(m.luck);
+    const how = { "1,1": "Drafts well, then makes it better", "1,0": "Drafts well and holds on to it", "1,-1": "Drafts well, then gives it back",
+      "0,1": "Average draft, better every week after", "0,0": "Average draft, average moves", "0,-1": "Average draft, downhill from there",
+      "-1,1": "Drafts badly, then fixes it", "-1,0": "Drafts badly and lives with it", "-1,-1": "Drafts badly, then makes it worse" }[d + "," + a];
+    return how + (k > 0 ? (d + a < 0 ? ". The schedule helps." : ". The schedule does the rest.") : k < 0 ? ". The schedule never helps." : ".");
+  }
+
+  const core = { crunch: crunch, lists: lists, rivals: rivals, verdict: verdict, slug: slug, strip: strip };
   if (typeof module !== "undefined" && module.exports) { module.exports = core; return; }
 
   // ====================================================================== page helpers
@@ -418,12 +437,15 @@
   // every owner, one line each; tap a heading to sort by it
   const sorting = { key: "titles", up: false };
   function allTime(D) {
+    if (D.drafts && $("all-time-note")) $("all-time-note").textContent = "A gold chip is a title. Draft, moves and luck add up to the wins above or below an even record. Moves is everything after draft night.";
     const box = $("all-time-box"), title = (a, b) => b.titles.length - a.titles.length || b.finals.length - a.finals.length || b.tw - a.tw || b.trips - a.trips || b.w - a.w;
     const pct = (w, l) => w + l ? w / (w + l) : -1;
-    const cols = [["owner", "Owner", "", (a, b) => b.name.toLowerCase().localeCompare(a.name.toLowerCase())], ["titles", "Titles", "r", (a, b) => title(b, a) * 1],
+    const cols = [["owner", "Owner", "", (a, b) => b.name.toLowerCase().localeCompare(a.name.toLowerCase())], ["titles", "Titles", D.drafts ? "r hide-s" : "r", (a, b) => title(b, a) * 1],
       ["playoffs", "Playoffs", "r hide-s", (a, b) => pct(a.tw, a.tl) - pct(b.tw, b.tl) || a.tw - b.tw], ["record", "Record", "r", (a, b) => pct(a.w, a.l) - pct(b.w, b.l)],
-      ["luck", "Luck", "r", (a, b) => a.luck - b.luck], ["trades", "Trades", "r", (a, b) => a.net - b.net]];
-    const line = m => put(el("tr"), put(el("th", "owner"), owner(m)), put(el("td", "r"), chips(m.titles.length)), el("td", "r hide-s", m.tw || m.tl ? dash(m.tw, m.tl) : ""), el("td", "r", wl(m)), el("td", "r", sign(m.luck, 1)), el("td", "r", m.trades.length ? sign(m.net, 0) : ""));
+      ...(D.drafts ? [["draft", "Draft", "r", (a, b) => a.draft - b.draft], ["moves", "Moves", "r", (a, b) => a.moves - b.moves], ["luck", "Luck", "r", (a, b) => a.luck - b.luck]]
+        : [["luck", "Luck", "r", (a, b) => a.luck - b.luck], ["trades", "Trades", "r", (a, b) => a.net - b.net]])];
+    const line = m => put(el("tr"), put(el("th", "owner"), owner(m), D.drafts && m.titles.length ? put(el("span", "mini"), chips(m.titles.length)) : null), put(el("td", D.drafts ? "r hide-s" : "r"), chips(m.titles.length)), el("td", "r hide-s", m.tw || m.tl ? dash(m.tw, m.tl) : ""), el("td", "r", wl(m)),
+      ...(D.drafts ? [m.draft, m.moves, m.luck].map(v => el("td", "r", sign(v, 1))) : [el("td", "r", sign(m.luck, 1)), el("td", "r", m.trades.length ? sign(m.net, 0) : "")]));
     const draw = () => {
       const t = el("table", "grid"), hr = el("tr"), tb = el("tbody"), c = cols.filter(x => x[0] === sorting.key)[0];
       cols.forEach(x => { const th = el("th", x[2] || null), b = el("button", null, x[1]); th.scope = "col"; b.type = "button"; if (x === c) th.setAttribute("aria-sort", sorting.up ? "ascending" : "descending");
@@ -442,6 +464,8 @@
     const wk = x => when(x.season, x.week), years = x => x.from.season === x.to.season ? x.to.season : x.from.season + " to " + x.to.season;
     const game = g => ({ who: names2(g)[0].name + " over " + names2(g)[1].name, yr: g.season, ctx: score(names2(g)[0].p, names2(g)[1].p) + " in " + when(g.season, g.week) });
     const pl = x => ({ who: player(x.pid).name, yr: x.season });
+    const pk = x => ({ who: x.player, yr: x.season, ctx: "by " + M(x).name + " in round " + x.round + ", " + x.season + ": " + whole(x.p) + " points in " + x.n + (x.n === 1 ? " game" : " games") });
+    const dr = x => ({ m: M(x), yr: x.season, ctx: x.season + ", " + wl(x) + (x.finish ? ", " + low(x.finish) : "") });
     const rows = [
       ["A week", [
         ["Most points", L.most, x => x.p, x => pts(x.p), x => ({ m: M(x), yr: x.season, ctx: wk(x) })],
@@ -463,6 +487,12 @@
       ["A player", [
         ["Best game", L.game, x => x.p, x => pts(x.p), x => Object.assign(pl(x), { ctx: "for " + x.name + " in " + wk(x) })],
         ["Best season", L.season, x => x.p, x => pts(x.p), x => Object.assign(pl(x), { ctx: "for " + x.name + " in " + x.season + ", " + x.n + " starts" })]]],
+      ["A draft", [
+        ["Best pick", L.bestPick, x => x.over, x => sign(x.over, 0), pk],
+        ["Worst pick", L.worstPick, x => x.over, x => sign(x.over, 0), pk],
+        ["Best draft", L.bestDraft, x => x.draft, x => sign(x.draft, 1) + " wins", dr],
+        ["Worst draft", L.worstDraft, x => x.draft, x => sign(x.draft, 1) + " wins", dr],
+        ["Best rescue after a draft", L.rescue, x => x.moves, x => sign(x.moves, 1) + " wins", x => ({ m: M(x), yr: x.season, ctx: x.season + ", draft " + sign(x.draft, 1) + ", finished " + wl(x) })]]],
       ["A trade", [["Biggest fleece", L.trades, x => x.gap, x => sign(x.gap, 0), x => ({ m: D.mgr[x.sides[0].id], yr: x.season, trade: x })]]]
     ];
     box.textContent = "";
@@ -545,6 +575,7 @@
     const L = lists(D), f = [], NTH = ["", "", "second ", "third ", "fourth ", "fifth ", "sixth ", "seventh ", "eighth ", "ninth ", "tenth "],
       place = (l, x, word) => { const i = l.indexOf(x) + 1; return i && i <= 10 ? (i === 1 ? "the " : NTH[i]) + word + " ever" : ""; };
     const at = x => x.from.season === x.to.season ? x.to.season : x.from.season + " to " + x.to.season, run = k => m.runs.filter(x => x.k === k).sort(byDesc(x => x.n))[0], add = (k, v, n) => f.push([k, v, n.filter(Boolean).join(", ")]);
+    if (m.drafted) { add("Playoff record", m.tw || m.tl ? dash(m.tw, m.tl) : "None", ["Title still on the line"]); if (m.trades.length) add("Trades, net points", sign(m.net, 0), [m.trades.length + (m.trades.length === 1 ? " deal" : " deals")]); }
     add("Best week", pts(m.best.p), [when(m.best.season, m.best.week), place(L.most, m.best, "best")]); add("Worst week", pts(m.worst.p), [when(m.worst.season, m.worst.week), place(L.fewest, m.worst, "worst")]);
     const w = run("w"), l = run("l");
     if (w) add("Longest win streak", w.n + (w.n === 1 ? " game" : " games"), [at(w), w === L.winRun[0] ? "the league record" : ""]);
@@ -574,7 +605,9 @@
     $("sub").textContent = (m.current && m.team && m.team !== m.name ? m.team + (/[.!?]$/.test(m.team) ? " " : ". ") : "") + (N[m.seasons] || m.seasons + " seasons") + (m.titles.length ? ", champion in " + list(m.titles) + "." : m.current ? ", no title yet." : ", left after " + m.lastSeason + ".");
     const sec = (h, note) => { const s = el("section", "part"), b = el("div", "part-b"); put(s, put(el("div", "part-h"), el("h2", null, h), note ? el("p", null, note) : null), b); main.appendChild(s); return b; };
 
-    const nums = el("dl", "nums"); [["Record", wl(m)], ["Playoffs", m.tw || m.tl ? dash(m.tw, m.tl) : "None"], ["Luck", sign(m.luck, 1)], ["Trades", m.trades.length ? sign(m.net, 0) : "None"]].forEach(x => nums.appendChild(put(el("div"), el("dt", null, x[0]), el("dd", null, x[1])))); main.appendChild(nums);
+    const nums = el("dl", "nums"); (m.drafted ? [["Record", wl(m)], ["Draft", sign(m.draft, 1)], ["Moves", sign(m.moves, 1)], ["Luck", sign(m.luck, 1)]]
+      : [["Record", wl(m)], ["Playoffs", m.tw || m.tl ? dash(m.tw, m.tl) : "None"], ["Luck", sign(m.luck, 1)], ["Trades", m.trades.length ? sign(m.net, 0) : "None"]]).forEach(x => nums.appendChild(put(el("div"), el("dt", null, x[0]), el("dd", null, x[1])))); main.appendChild(nums);
+    if (verdict(m)) main.appendChild(el("p", "say", verdict(m)));
 
     // opponents, best record at the top, so the list says who owns whom
     const pct = o => (o.w + o.t / 2) / o.games.length, vs = sec("Opponents", "Best record first. Every meeting counts, playoffs and consolation too.");
@@ -590,12 +623,34 @@
 
     const hi = sec("Highs and lows"), dl = el("dl", "facts"); highs(D, m).forEach(x => dl.appendChild(put(el("div"), put(el("dt"), x[0], el("span", "ctx", x[2])), el("dd", null, x[1])))); hi.appendChild(dl);
 
-    const se = sec("Seasons", "Luck is wins above or below what the scores earned."), t = el("table", "grid"), tb = el("tbody"), hr = el("tr");
-    [["Season", null], ["Record", "r"], ["Points", "r hide-s"], ["Luck", "r"], ["Finish", "r"]].forEach(h => { const th = el("th", h[1], h[0]); th.scope = "col"; hr.appendChild(th); });
-    m.rows.slice().reverse().forEach(x => tb.appendChild(put(el("tr"), el("th", null, x.season), el("td", "r", wl(x)), el("td", "r hide-s", pts(x.pf)), el("td", "r", sign(x.luck, 1)), put(el("td", "r fin"), x.place === 1 ? chips(1) : null, x.finish || (x.live ? "In progress" : "")))));
+    const se = sec("Seasons", m.drafted ? "Draft, moves and luck add up to the wins above or below an even record." : "Luck is wins above or below what the scores earned."), t = el("table", "grid"), tb = el("tbody"), hr = el("tr");
+    [["Season", null], ["Record", "r"], ["Points", "r hide-s"], ...(m.drafted ? [["Draft", "r"], ["Moves", "r"]] : []), ["Luck", "r"], ["Finish", "r fin"]].forEach(h => { const th = el("th", h[1], h[0]); th.scope = "col"; hr.appendChild(th); });
+    m.rows.slice().reverse().forEach(x => tb.appendChild(put(el("tr"), el("th", null, x.season), el("td", "r", wl(x)), el("td", "r hide-s", pts(x.pf)), ...(m.drafted ? [x.draft, x.moves].map(v => el("td", "r", v == null ? "" : sign(v, 1))) : []), el("td", "r", sign(x.luck, 1)), put(el("td", "r fin"), x.place === 1 ? chips(1) : null, x.finish || (x.live ? "In progress" : "")))));
     se.appendChild(put(t, put(el("thead"), hr), tb));
 
+    if (m.drafted) draftList(D, m, sec("Drafts", "Ranked by how each drafted team would have done if nobody had touched a roster, with its best pick. Open a year for the rest."));
+
     if (m.trades.length) { const tr = sec("Trades", "Net points each deal was worth, counting only games started after it."); m.trades.slice().sort((a, b) => b.t.season - a.t.season || b.t.when - a.t.when).forEach(x => tr.appendChild(tradeRow(x.t, x.me, el("span", "own", list(x.t.sides.filter(y => y !== x.me).map(y => y.name))), false))); }
+  }
+
+  // one line per draft; the picks arrive when a year is opened
+  const ORD = n => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+  let picks = null;
+  function draftList(D, m, box) {
+    m.rows.filter(x => x.rank).slice().reverse().forEach(x => {
+      const d = el("details", "opp"), n = Object.keys(D.drafts.seasons[x.season].wins).length; d.name = "draft";
+      put(d, put(el("summary"), put(el("span", "who"), x.season, el("span", "ctx", x.top[0] + ", round " + x.top[1])), el("b", null, ORD(x.rank) + " of " + n), chev()));
+      d.addEventListener("toggle", () => {
+        if (!d.open || d.dataset.built) return; d.dataset.built = "1"; const hold = el("p", "wait", "Loading the picks"); d.appendChild(hold);
+        (picks = picks || file("picks.json")).then(P => {
+          const l = P[x.season][m.id], top = Math.max(...l.map(k => k[5])), low2 = Math.min(...l.map(k => k[5])), t = el("table"), tb = el("tbody"), hr = el("tr");
+          [["Round", "rd"], ["Player", null], ["Points", "r"], ["Over spot", "r"]].forEach(h => { const th = el("th", h[1], h[0]); th.scope = "col"; hr.appendChild(th); });
+          l.forEach(k => tb.appendChild(put(el("tr", k[5] === top || k[5] === low2 ? "hi" : null), el("td", "rd", String(k[1])), el("td", null, k[2]), el("td", "r", whole(k[4])), el("td", "r", sign(k[5], 0)))));
+          hold.replaceWith(put(el("div", "receipts picks"), put(t, put(el("thead"), hr), tb)));
+        }).catch(() => { picks = null; delete d.dataset.built; hold.textContent = "The picks didn't load. Close this line and open it again."; });
+      });
+      box.appendChild(d);
+    });
   }
 
   // ====================================================================== start
@@ -613,12 +668,12 @@
     };
     if (id) root.addEventListener("popstate", () => { const s = location.pathname.split("/").pop().replace(".html", ""), m = D && D.all.filter(x => x.slug === s)[0]; if (m) show(m.id, false); });
 
-    Promise.all([file("espn-2016-2021.json").catch(() => null), file("sleeper.json")]).then(res => {
-      const espn = res[0], data = res[1];
+    Promise.all([file("espn-2016-2021.json").catch(() => null), file("sleeper.json"), file("drafts.json").catch(() => null)]).then(res => {
+      const espn = res[0], data = res[1], drafts = res[2];
       if (espn) Object.keys(espn.names || {}).forEach(k => { const p = espn.names[k]; names[k] = { name: ((p.first_name || "") + " " + (p.last_name || "")).trim(), pos: p.position || "" }; });
       Object.keys(data.names).forEach(k => { names[k] = { name: data.names[k][0], pos: data.names[k][1] }; });
       const draw = () => {
-        D = crunch(((espn && espn.seasons) || []).concat(data.seasons).sort((a, b) => a.season - b.season), data.nick, player);
+        D = crunch(((espn && espn.seasons) || []).concat(data.seasons).sort((a, b) => a.season - b.season), data.nick, player, drafts);
         const old = !id && (location.hash.match(/^#vs-(.+)$/) || [])[1];
         if (old && D.mgr[old]) { location.replace(BASE + "m/" + D.mgr[old].slug + ".html"); return; }
         if (id) { drawOwner(D, id); ownerMenu(D, $("pick"), id, show); } else drawBook(D);
